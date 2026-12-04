@@ -1506,6 +1506,7 @@ function wake(key, d) { const w = waiters.get(key); if (w) { waiters.delete(key)
 window.addEventListener('message', e => {
   const d = e.data || {};
   if (d.uds === 'store') { if (!loaded || fallback) { fallback = false; boot(d.data); } }
+  else if (d.uds === 'store-none') { if (!loaded) { fallback = true; boot(null); $('#saveState').textContent = 'Not kept after closing: use Save volume file'; } }
   else if (d.uds === 'store-error') $('#saveState').textContent = '⚠ Not saved: ' + d.note;
   else if (d.uds === 'exported') { wake('exported', d); toast(d.note, d.ok ? 3000 : 6000); }
   else if (d.uds === 'exporting') $('#saveState').textContent = d.note;
@@ -3768,7 +3769,7 @@ function boot(data) {
   setCoverImage(P.cover.img).then(() => { if (CUR === 'cover') render(); });
   renderPick(); renderTabs(); render(); $('#saveState').textContent = '';
 }
-if (HOST) { parent.postMessage({ uds: 'store-get' }, '*'); setTimeout(() => { if (!loaded) { fallback = true; boot(null); toast('Could not reach the app’s storage; work will not be kept after closing. Use Save project file.', 6000); } }, 2500); }
+if (HOST) { parent.postMessage({ uds: 'store-get' }, '*'); setTimeout(() => { if (!loaded) { fallback = true; boot(null); toast('Could not reach the app’s storage; work will not be kept after closing. Use Save volume file.', 6000); } }, 2500); }
 else { let d = null; try { d = JSON.parse(localStorage.getItem('magstudio')); } catch (e) {} boot(d); }
 </script>
 </body></html>
