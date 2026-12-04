@@ -1408,7 +1408,7 @@ window.ITEMS = [
   "slug": "randis-os",
   "name": "Randis OS",
   "by": "Randy",
-  "blurb": "A small 64-bit operating system with its own kernel, file system, programs and a desktop with windows, running right in the page on a built-in virtual PC. Click Start, then open Files, Shell or Hello. Nothing to install.",
+  "blurb": "A small 64-bit operating system with its own kernel, file system, programs and a desktop with windows, running right in the page on a built-in virtual PC, with Randis UDS, Randis Office, Randis Paint, Notepad, Code Editor and PDF Maker installed as its own apps. Click Start, then open any icon. Nothing to install.",
   "status": "ok",
   "real_items": null,
   "reviews": {
