@@ -1045,6 +1045,24 @@ window.ITEMS = [
  },
  {
   "kind": "apps",
+  "slug": "magazine-studio",
+  "name": "Magazine Studio",
+  "by": "Randy",
+  "blurb": "Make magazines: page layouts, articles, ads, tips, featured apps, a cover builder, bright drawn art, QR codes for every link, links between pages and volumes, and export to an interactive HTML file or Print / PDF. Comes with Randis UDS Magazine Vol 1 as a sample.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/magazine-studio",
+  "file": "apps/magazine-studio/item.html",
+  "logo": "apps/magazine-studio/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
   "slug": "mcm-software",
   "name": "MCM Software",
   "by": "Randy",
