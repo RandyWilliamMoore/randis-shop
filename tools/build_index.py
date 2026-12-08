@@ -143,6 +143,65 @@ def read_song(slug):
     return {"kind": "music", "slug": slug, **info, "file": f"music/{slug}/{song}", "cover": f"music/{slug}/cover.jpg", "download": plain + os.path.splitext(song)[1]}
 
 
+MODEL_FIELDS = {"name", "by", "version", "blurb", "source", "paper", "fine"}
+SLUG = r"[a-z0-9]+(-[a-z0-9]+)*"
+
+
+def read_model(slug):
+    where = f"models/{slug}"
+    if not re.fullmatch(SLUG, slug):
+        problem(where, "folder name must be lowercase words with dashes")
+    names = set(os.listdir(os.path.join(ROOT, "models", slug)))
+    logos = [n for n in (f"{slug}.png", f"{slug}.svg") if os.path.isfile(os.path.join(ROOT, "site", "logos", n))]
+    if names != {"info.json"} or len(logos) != 1:
+        problem(where, f"needs only info.json, and one logo at site/logos/{slug}.png or .svg")
+    with open(os.path.join(ROOT, "models", slug, "info.json"), encoding="utf-8") as f:
+        info = json.load(f)
+    if set(info) != MODEL_FIELDS:
+        problem(where, "info.json has the wrong fields")
+    for field, most in {"name": 60, "by": 40, "blurb": 400, "fine": 400}.items():
+        if not isinstance(info[field], str) or not info[field].strip() or len(info[field]) > most:
+            problem(where, f"{field} must be text of at most {most} characters")
+    if not isinstance(info["version"], str) or not re.fullmatch(r"\d+\.\d+\.\d+", info["version"]):
+        problem(where, "version must look like 1.2.3")
+    if not (isinstance(info["source"], str) and re.fullmatch(r"https://github\.com/[^\s\"'<>]+", info["source"])):
+        problem(where, "source must be a github.com https link")
+    if info["paper"] and not (re.fullmatch(r"bookshelf/papers/" + SLUG + r"/[\w.-]+\.pdf", info["paper"]) and os.path.isfile(os.path.join(ROOT, *info["paper"].split("/")))):
+        problem(where, "paper must be empty or a PDF on the Papers shelf")
+    return {"kind": "models", "slug": slug, **info, "logo": f"site/logos/{logos[0]}"}
+
+
+SHELVES = ("books", "papers", "magazines", "newsletters", "catalogs")
+BOOK_FIELDS = {"name", "by", "blurb", "pages", "file"}
+BOOK_MAX = 60 * 1024 * 1024
+
+
+def read_book(shelf, slug):
+    where = f"bookshelf/{shelf}/{slug}"
+    if not re.fullmatch(SLUG, slug):
+        problem(where, "folder name must be lowercase words with dashes")
+    folder = os.path.join(ROOT, "bookshelf", shelf, slug)
+    with open(os.path.join(folder, "info.json"), encoding="utf-8") as f:
+        info = json.load(f)
+    if set(info) != BOOK_FIELDS:
+        problem(where, "info.json has the wrong fields")
+    for field, most in {"name": 80, "by": 40, "blurb": 400}.items():
+        if not isinstance(info[field], str) or not info[field].strip() or len(info[field]) > most:
+            problem(where, f"{field} must be text of at most {most} characters")
+    if not isinstance(info["pages"], int) or info["pages"] < 1:
+        problem(where, "pages must be a whole number")
+    if not (isinstance(info["file"], str) and re.fullmatch(r"[\w.-]+\.pdf", info["file"])):
+        problem(where, "file must be a PDF name")
+    if set(os.listdir(folder)) != {"info.json", info["file"]}:
+        problem(where, "needs only info.json and the PDF")
+    if os.path.getsize(os.path.join(folder, info["file"])) > BOOK_MAX:
+        problem(where, "the PDF is too big")
+    cover = f"site/covers/{slug}.png"
+    if not os.path.isfile(os.path.join(ROOT, *cover.split("/"))):
+        problem(where, f"needs a cover at {cover}")
+    return {"kind": "bookshelf", "shelf": shelf, "slug": slug, **info, "file": f"bookshelf/{shelf}/{slug}/{info['file']}", "cover": cover}
+
+
 def write_list(name, var, entries):
     text = json.dumps(entries, ensure_ascii=True, indent=1).replace("<", "\\u003c")
     with open(os.path.join(ROOT, name), "w", encoding="utf-8", newline="\n") as f:
@@ -153,12 +212,14 @@ def write_list(name, var, entries):
 NOSCRIPT = re.compile(r"<noscript>.*?</noscript>", re.S)
 
 
-def write_noscript(items, software, music):
+def write_noscript(items, software, music, models=(), books=()):
     import html
     e = lambda s: html.escape(s, quote=True)
     rows = [f'<li><a href="{e(s["download"])}">Download {e(s["name"])} {e(s["version"])}</a>: {e(s["blurb"])}</li>' for s in software]
     rows += [f'<li><a href="share/{e(i["kind"])}/{e(i["slug"])}/">{e(i["name"])}</a>: {e(i["blurb"])}</li>' for i in items]
     rows += [f'<li><a href="share/music/{e(m["slug"])}/">{e(m["name"])}</a> ({e(m["genre"])}): {e(m["blurb"])}</li>' for m in music]
+    rows += [f'<li><a href="{e(m["source"])}">{e(m["name"])} {e(m["version"])}</a> (model): {e(m["blurb"])}</li>' for m in models]
+    rows += [f'<li><a href="{e(b["file"])}">{e(b["name"])}</a> ({e(b["shelf"])}): {e(b["blurb"])}</li>' for b in books]
     block = ("<noscript><div class=\"noscript\"><p>The Randis Shop needs JavaScript to play. Here is everything on its shelves:</p>\n<ul>\n"
              + "\n".join(rows) + "\n</ul>\n<p><a href=\"https://www.etsy.com/shop/UberRandis\">Real in-game items on Etsy</a> · "
              "<a href=\"https://ko-fi.com/moorescombinatoricsmatrix\">Support on Ko-fi</a></p></div></noscript>")
@@ -185,11 +246,19 @@ def main():
     top = os.path.join(ROOT, "music")
     music = [read_song(slug) for slug in (sorted(os.listdir(top)) if os.path.isdir(top) else [])]
     music.sort(key=lambda t: t["added"], reverse=True)
+    top = os.path.join(ROOT, "models")
+    models = [read_model(slug) for slug in (sorted(os.listdir(top)) if os.path.isdir(top) else [])]
+    books = []
+    for shelf in SHELVES:
+        top = os.path.join(ROOT, "bookshelf", shelf)
+        books += [read_book(shelf, slug) for slug in (sorted(os.listdir(top)) if os.path.isdir(top) else [])]
     write_list("items.js", "ITEMS", items)
     write_list("software.js", "SOFTWARE", software)
     write_list("music.js", "MUSIC", music)
+    write_list("models.js", "MODELS", models)
+    write_list("bookshelf.js", "BOOKSHELF", books)
     write_list("support.js", "SUPPORT", support)
-    write_noscript(items, software, music)
+    write_noscript(items, software, music, models, books)
     import build_share
     build_share.main()
 

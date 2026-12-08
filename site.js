@@ -3,6 +3,8 @@ const SOFTWARE = Array.isArray(window.SOFTWARE) ? window.SOFTWARE : [];
 const UDS = SOFTWARE.find(s => s.slug === "randis-uds");
 const SUPPORT = Array.isArray(window.SUPPORT) ? window.SUPPORT : [];
 const MUSIC = Array.isArray(window.MUSIC) ? window.MUSIC : [];
+const MODELS = Array.isArray(window.MODELS) ? window.MODELS : [];
+const BOOKSHELF = Array.isArray(window.BOOKSHELF) ? window.BOOKSHELF : [];
 const SHOP = {
   repo: "https://github.com/RandyWilliamMoore/randis-uds",
   download: (UDS && UDS.download) || "https://github.com/RandyWilliamMoore/randis-uds/releases",
@@ -22,7 +24,7 @@ const SHOP = {
   kofi: "https://ko-fi.com/moorescombinatoricsmatrix",
   etsy: "https://www.etsy.com/shop/UberRandis",
 };
-const SECTIONS = { games: "The Arcade", arvr: "AR and VR", apps: "The Software Shelf", music: "The Jukebox", support: "The Support Desk" };
+const SECTIONS = { games: "The Arcade", arvr: "AR and VR", apps: "The Software Shelf", music: "The Jukebox", models: "Models", bookshelf: "Bookshelf", support: "The Support Desk" };
 const ROYALTY_FREE = "Royalty free, with credit: use these songs in anything, paid work included: videos, streams, games, podcasts, shops, on hold lines. "
   + "No payment, no sign-up, no permission needed. The one thing you can't do is sell or hand out the songs themselves as your own music. "
   + "You must credit the song wherever you use it, with the credit line shown under it (in a video, the description is fine).";
@@ -89,6 +91,8 @@ function header() {
       el("a", { class: "btn", href: "#/arvr" }, "AR and VR"),
       el("a", { class: "btn", href: "#/support" }, "Support Desk"),
       el("a", { class: "btn", href: "#/music" }, "Jukebox"),
+      el("a", { class: "btn", href: "#/models" }, "Models"),
+      el("a", { class: "btn", href: "#/bookshelf" }, "Bookshelf"),
       out(SHOP.guestbook, "Guestbook", "btn"),
       shareButton("Share the shop", PUBLIC),
       shareButton("Share Randis UDS", SHOP.repo)));
@@ -170,6 +174,41 @@ function shelf() {
     el("div", { class: "boxes" }, ...(boxes.length ? boxes : [el("p", { class: "empty" }, "The shelf is empty right now.")]))));
 }
 
+function modelCard(m) {
+  return el("div", { class: "model", "data-item": m.slug },
+    el("img", { src: m.logo, alt: "" }),
+    el("div", {},
+      el("h3", {}, `${m.name} ${m.version}`),
+      el("p", {}, m.blurb),
+      el("p", { class: "fine" }, m.fine),
+      el("div", { class: "model-links" },
+        out(m.source, "Source code on GitHub", "btn go"),
+        m.paper ? el("a", { class: "btn", href: m.paper, target: "_blank", rel: "noopener noreferrer" }, "Read the white paper") : null)));
+}
+
+function models() {
+  return win(SECTIONS.models, el("div", { class: "models" },
+    el("p", {}, "Models you can download, run and check for yourself."),
+    ...(MODELS.length ? MODELS.map(modelCard) : [el("p", { class: "empty" }, "No models yet.")])));
+}
+
+const SHELVES = [["books", "Books"], ["papers", "Papers"], ["magazines", "Magazines"], ["newsletters", "Newsletters"], ["catalogs", "Catalogs"]];
+
+function bookCard(b) {
+  return el("a", { class: "book", href: b.file, target: "_blank", rel: "noopener noreferrer", title: b.blurb, "data-item": b.slug },
+    el("img", { src: b.cover, alt: "" }), el("b", {}, b.name), el("small", {}, `${b.pages} PAGES: PDF`));
+}
+
+function bookshelf() {
+  return win(SECTIONS.bookshelf, el("div", { class: "bookcase" },
+    ...SHELVES.map(([key, title]) => {
+      const books = BOOKSHELF.filter(b => b.shelf === key);
+      return el("div", { class: "bookrow", id: "shelf-" + key },
+        el("h3", {}, title),
+        el("div", { class: "books" }, ...(books.length ? books.map(bookCard) : [el("p", { class: "empty" }, "Nothing on this shelf yet.")])));
+    })));
+}
+
 function track(t) {
   const audio = el("audio", { controls: "", preload: "none", src: t.file, on: {
     play: () => { document.querySelectorAll(".track audio").forEach(a => { if (a !== audio) a.pause(); }); if (window.Band) window.Band.play(audio, t.genre, t.name); },
@@ -236,7 +275,7 @@ function frontDoor() {
         UDS && UDS.screenshot ? el("a", { class: "front-shot", href: `#/software/${UDS.slug}`, title: "More about Randis UDS" },
           el("img", { class: "screenshot", src: UDS.screenshot, alt: "Randis UDS with three tabs open: a notepad, Randis Paint, and the Randis Shop tab listing the shop's games" }),
           el("small", {}, "What it looks like. Click for more.")) : null))),
-    arcade(), arvr(), shelf(), supportDesk(), jukebox(true),
+    arcade(), arvr(), shelf(), supportDesk(), jukebox(true), models(), bookshelf(),
     win("Got something to put on the shelf?", el("div", { class: "inset" }, "Submissions open once the safety checks are built. Everything sent in will be checked before it goes on a shelf.")),
   ];
 }
@@ -378,6 +417,8 @@ function render() {
   else if (kind === "support" && !slug) main = [supportDesk()];
   else if (kind === "support" && SUPPORT.some(s => s.slug === slug)) main = supportPage(SUPPORT.find(s => s.slug === slug));
   else if (kind === "apps" && !slug) main = [shelf()];
+  else if (kind === "models" && !slug) main = [models()];
+  else if (kind === "bookshelf" && !slug) main = [bookshelf()];
   else if (kind === "music" && !act && (!slug || MUSIC.some(t => t.slug === slug))) main = [jukebox(false)];
   else if (item) main = itemPage(item);
   else main = [win("Not on the shelf", el("div", { class: "inset" }, "That item isn't here. ", el("a", { href: "#/" }, "Back to the front door")))];
