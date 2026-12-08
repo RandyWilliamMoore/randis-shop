@@ -54,6 +54,7 @@ h2.sect, h3 { margin: 0 0 8px; }
 .arcade { background: var(--arcade); background-image: radial-gradient(circle at 20% 10%, var(--arcade-2), transparent 55%); padding: 18px; }
 .arcade p, .shelf-note { margin: 0 0 12px; }
 .arcade p { color: #d9ccff; }
+.arcade p a, .arcade p a:visited { color: #7fd4ff; }
 .cabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
 .cab { display: block; text-decoration: none; color: #fff !important; background: linear-gradient(#34205f, #1c1038); border: 3px solid #000; border-radius: 12px 12px 4px 4px; box-shadow: 0 0 14px rgba(255,79,216,.45); transition: transform .12s; }
 .cab:hover, .cab:focus-visible { transform: translateY(-4px); box-shadow: 0 0 22px rgba(56,242,255,.8); }

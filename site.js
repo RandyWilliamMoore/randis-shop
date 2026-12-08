@@ -138,7 +138,7 @@ function arvr() {
   if (!items.length) return null;
   return win(SECTIONS.arvr, el("div", { class: "arcade" },
     el("p", {}, "Play on your PC, in a phone headset, or in your real room through the phone camera. To play together on phones, get Tailscale and Randis VR Suite from the ",
-      el("a", { href: "#/support", style: "color:#7fd4ff" }, "Support Desk"), ". Each game has a step by step setup guide."),
+      el("a", { href: "#/support" }, "Support Desk"), ". Each game has a step by step setup guide."),
     el("div", { class: "cabs" }, ...items.map(cabinet))));
 }
 
