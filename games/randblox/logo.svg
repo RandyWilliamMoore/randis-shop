@@ -1,0 +1,5 @@
+<!-- Made with Randis UDS by Randy Moore - https://github.com/RandyWilliamMoore/randis-uds - https://ko-fi.com/moorescombinatoricsmatrix -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#bfe9ff"/>
+<path d="M64 20 L106 42 L64 64 L22 42 Z" fill="#5fd35f"/><path d="M22 42 L64 64 V108 L22 86 Z" fill="#a8703a"/>
+<path d="M106 42 L64 64 V108 L106 86 Z" fill="#8a5a2c"/><path d="M22 42 L64 64 L106 42 V50 L64 72 L22 50 Z" fill="#46b946"/>
+<rect x="34" y="70" width="8" height="8" fill="#c48a4c"/><rect x="82" y="78" width="8" height="8" fill="#6e4521"/></svg>

@@ -1,6 +1,7 @@
 "use strict";
 const SOFTWARE = Array.isArray(window.SOFTWARE) ? window.SOFTWARE : [];
 const UDS = SOFTWARE.find(s => s.slug === "randis-uds");
+const SUPPORT = Array.isArray(window.SUPPORT) ? window.SUPPORT : [];
 const MUSIC = Array.isArray(window.MUSIC) ? window.MUSIC : [];
 const SHOP = {
   repo: "https://github.com/RandyWilliamMoore/randis-uds",
@@ -21,7 +22,7 @@ const SHOP = {
   kofi: "https://ko-fi.com/moorescombinatoricsmatrix",
   etsy: "https://www.etsy.com/shop/UberRandis",
 };
-const SECTIONS = { games: "The Arcade", apps: "The Software Shelf", music: "The Jukebox" };
+const SECTIONS = { games: "The Arcade", arvr: "AR and VR", apps: "The Software Shelf", music: "The Jukebox", support: "The Support Desk" };
 const ROYALTY_FREE = "Royalty free, with credit: use these songs in anything, paid work included: videos, streams, games, podcasts, shops, on hold lines. "
   + "No payment, no sign-up, no permission needed. The one thing you can't do is sell or hand out the songs themselves as your own music. "
   + "You must credit the song wherever you use it, with the credit line shown under it (in a video, the description is fine).";
@@ -85,6 +86,8 @@ function header() {
       el("a", { class: "btn", href: "#/" }, "Front door"),
       el("a", { class: "btn", href: "#/games" }, "Arcade"),
       el("a", { class: "btn", href: "#/apps" }, "Software Shelf"),
+      el("a", { class: "btn", href: "#/arvr" }, "AR and VR"),
+      el("a", { class: "btn", href: "#/support" }, "Support Desk"),
       el("a", { class: "btn", href: "#/music" }, "Jukebox"),
       out(SHOP.guestbook, "Guestbook", "btn"),
       shareButton("Share the shop", PUBLIC),
@@ -120,10 +123,45 @@ function downloadBox(s) {
 }
 
 function arcade() {
-  const items = byKind("games");
+  const items = byKind("games").filter(i => i.section !== "arvr");
   return win(SECTIONS.games, el("div", { class: "arcade" },
     el("p", {}, "Walk up and play. No install, no account, no quarters."),
     items.length ? el("div", { class: "cabs" }, ...items.map(cabinet)) : el("p", {}, "The arcade is empty right now.")));
+}
+
+function arvr() {
+  const items = byKind("games").filter(i => i.section === "arvr");
+  if (!items.length) return null;
+  return win(SECTIONS.arvr, el("div", { class: "arcade" },
+    el("p", {}, "Play on your PC, in a phone headset, or in your real room through the phone camera. To play together on phones, get Tailscale and Randis VR Suite from the ",
+      el("a", { href: "#/support", style: "color:#7fd4ff" }, "Support Desk"), ". Each game has a step by step setup guide."),
+    el("div", { class: "cabs" }, ...items.map(cabinet))));
+}
+
+function supportBox(s) {
+  return el("a", { class: "box", href: `#/support/${s.slug}`, "data-item": s.slug },
+    el("b", {}, s.name), el("img", { src: s.logo, alt: "" }), el("small", {}, "FREE DOWNLOAD"));
+}
+
+function supportDesk() {
+  return win(SECTIONS.support, el("div", { class: "shelf" },
+    el("p", {}, "Free things some games and apps need. Each one says what it is for."),
+    el("div", { class: "boxes" }, ...(SUPPORT.length ? SUPPORT.map(supportBox) : [el("p", { class: "empty" }, "Nothing here right now.")]))));
+}
+
+function supportPage(s) {
+  const link = safeWeb(s.link);
+  return [win(s.name,
+    el("div", { class: "item-top" },
+      el("div", { class: "item-logo" }, el("img", { src: s.logo, alt: s.name + " logo" })),
+      el("div", {},
+        el("p", {}, s.blurb),
+        el("p", {}, "By " + s.by + "."),
+        el("div", { class: "actions" },
+          link ? out(link, "Get " + s.name, "btn go") : null,
+          el("a", { class: "btn", href: "#/support" }, "Back")),
+        el("p", { class: "fine" }, s.fine)))),
+    win("What you need it for", el("div", { class: "inset" }, el("ul", { class: "news" }, ...s.for.map(t => el("li", {}, t)))))];
 }
 
 function shelf() {
@@ -198,7 +236,7 @@ function frontDoor() {
         UDS && UDS.screenshot ? el("a", { class: "front-shot", href: `#/software/${UDS.slug}`, title: "More about Randis UDS" },
           el("img", { class: "screenshot", src: UDS.screenshot, alt: "Randis UDS with three tabs open: a notepad, Randis Paint, and the Randis Shop tab listing the shop's games" }),
           el("small", {}, "What it looks like. Click for more.")) : null))),
-    arcade(), shelf(), jukebox(true),
+    arcade(), arvr(), shelf(), supportDesk(), jukebox(true),
     win("Got something to put on the shelf?", el("div", { class: "inset" }, "Submissions open once the safety checks are built. Everything sent in will be checked before it goes on a shelf.")),
   ];
 }
@@ -335,7 +373,10 @@ function render() {
   let main;
   if (soft) main = softwarePage(soft);
   else if (!kind) main = frontDoor();
-  else if (kind === "games" && !slug) main = [arcade()];
+  else if (kind === "games" && !slug) main = [arcade(), arvr()].filter(Boolean);
+  else if (kind === "arvr" && !slug) main = [arvr() || arcade()];
+  else if (kind === "support" && !slug) main = [supportDesk()];
+  else if (kind === "support" && SUPPORT.some(s => s.slug === slug)) main = supportPage(SUPPORT.find(s => s.slug === slug));
   else if (kind === "apps" && !slug) main = [shelf()];
   else if (kind === "music" && !act && (!slug || MUSIC.some(t => t.slug === slug))) main = [jukebox(false)];
   else if (item) main = itemPage(item);

@@ -76,14 +76,15 @@ window.ITEMS = [
   "slug": "castle-mnemosyne",
   "name": "Castle Mnemosyne",
   "by": "Randy",
-  "blurb": "Walk a castle in old-school pixel art, first-person. Write what you learn in books at the scribes' wing and shelve them in a real memory palace, or play the treasure hunt with Myst-style puzzles.",
+  "blurb": "Walk a castle in old-school pixel art, first-person, now in a phone headset or placed in your real room with the phone camera. Explore together with friends over Tailscale.",
   "status": "ok",
   "real_items": "https://www.etsy.com/shop/UberRandis",
   "reviews": {
    "randy": null,
    "maker": null
   },
-  "version": 2,
+  "version": 3,
+  "section": "arvr",
   "open_with": "randisuds://open?item=games/castle-mnemosyne",
   "file": "games/castle-mnemosyne/item.html",
   "logo": "games/castle-mnemosyne/logo.png",
@@ -357,6 +358,25 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=games/pong",
   "file": "games/pong/item.html",
   "logo": "games/pong/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "games",
+  "slug": "randblox",
+  "name": "Randblox",
+  "by": "Randy",
+  "blurb": "Build with blocks in a phone headset with a game controller, or on your PC. Build the same world together with friends over Tailscale.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "section": "arvr",
+  "open_with": "randisuds://open?item=games/randblox",
+  "file": "games/randblox/item.html",
+  "logo": "games/randblox/logo.svg",
   "video_pic": null
  },
  {

@@ -29,8 +29,10 @@ def read_item(kind, slug):
         problem(where, "needs item.html, info.json and one logo")
     with open(os.path.join(folder, "info.json"), encoding="utf-8") as f:
         info = json.load(f)
-    if set(info) - {"version"} != {"name", "by", "blurb", "status", "real_items", "reviews"}:
+    if set(info) - {"version", "section"} != {"name", "by", "blurb", "status", "real_items", "reviews"}:
         problem(where, "info.json has the wrong fields")
+    if "section" in info and not (kind == "games" and info["section"] == "arvr"):
+        problem(where, "section can only be arvr, on a game")
     if "version" in info and not (type(info["version"]) is int and 1 <= info["version"] <= 9999):
         problem(where, "version must be a whole number from 1 up")
     for field, most in TEXT_MAX.items():
@@ -79,6 +81,33 @@ def read_software(slug):
     shot = f"site/screens/{slug}.png"
     return {"kind": "software", "slug": slug, **info, "logo": f"site/logos/{logos[0]}",
             "screenshot": shot if os.path.isfile(os.path.join(ROOT, *shot.split("/"))) else None}
+
+
+SUPPORT_FIELDS = {"name", "by", "blurb", "link", "for", "fine"}
+
+
+def read_support(slug):
+    where = f"support/{slug}"
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
+        problem(where, "folder name must be lowercase words with dashes")
+    names = set(os.listdir(os.path.join(ROOT, "support", slug)))
+    if names != {"info.json"}:
+        problem(where, "needs only info.json")
+    logos = [n for n in (f"{slug}.png", f"{slug}.svg") if os.path.isfile(os.path.join(ROOT, "site", "logos", n))]
+    if len(logos) != 1:
+        problem(where, f"needs one logo at site/logos/{slug}.png or .svg")
+    with open(os.path.join(ROOT, "support", slug, "info.json"), encoding="utf-8") as f:
+        info = json.load(f)
+    if set(info) != SUPPORT_FIELDS:
+        problem(where, "info.json has the wrong fields")
+    for field, most in {"name": 60, "by": 40, "blurb": 400, "fine": 400}.items():
+        if not isinstance(info[field], str) or not info[field].strip() or len(info[field]) > most:
+            problem(where, f"{field} must be text of at most {most} characters")
+    if not (isinstance(info["link"], str) and re.fullmatch(r"https://[^\s\"'<>]+", info["link"])):
+        problem(where, "link must be an https link")
+    if not isinstance(info["for"], list) or not 1 <= len(info["for"]) <= 6 or not all(isinstance(t, str) and t.strip() and len(t) <= 120 for t in info["for"]):
+        problem(where, "for must be 1 to 6 lines of at most 120 characters")
+    return {"kind": "support", "slug": slug, **info, "logo": f"site/logos/{logos[0]}"}
 
 
 SONG_FILES = {"song.mp3", "cover.jpg", "info.json"}
@@ -151,12 +180,15 @@ def main():
             items.append(read_item(kind, slug))
     top = os.path.join(ROOT, "software")
     software = [read_software(slug) for slug in (sorted(os.listdir(top)) if os.path.isdir(top) else [])]
+    top = os.path.join(ROOT, "support")
+    support = [read_support(slug) for slug in (sorted(os.listdir(top)) if os.path.isdir(top) else [])]
     top = os.path.join(ROOT, "music")
     music = [read_song(slug) for slug in (sorted(os.listdir(top)) if os.path.isdir(top) else [])]
     music.sort(key=lambda t: t["added"], reverse=True)
     write_list("items.js", "ITEMS", items)
     write_list("software.js", "SOFTWARE", software)
     write_list("music.js", "MUSIC", music)
+    write_list("support.js", "SUPPORT", support)
     write_noscript(items, software, music)
     import build_share
     build_share.main()

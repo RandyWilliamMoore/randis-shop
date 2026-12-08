@@ -1,0 +1,11 @@
+{
+ "name": "Randis VR Suite",
+ "by": "Randy",
+ "blurb": "Runs on your PC and hosts Castle Mnemosyne and Randblox for phone headsets and AR, and passes moves between players. Has a guided Tailscale setup and 3D print files for a phone headset.",
+ "link": "https://github.com/RandyWilliamMoore/randis-vr-suite/releases/tag/v0.1.0",
+ "for": [
+  "Playing the AR and VR games together",
+  "Playing on a phone headset with motion look"
+ ],
+ "fine": "Needs Python 3.9 or newer, or Docker. Free and open source (GPL-3.0)."
+}

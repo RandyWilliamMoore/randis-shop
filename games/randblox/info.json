@@ -1,0 +1,13 @@
+{
+ "name": "Randblox",
+ "by": "Randy",
+ "blurb": "Build with blocks in a phone headset with a game controller, or on your PC. Build the same world together with friends over Tailscale.",
+ "status": "ok",
+ "real_items": null,
+ "reviews": {
+  "randy": null,
+  "maker": null
+ },
+ "version": 1,
+ "section": "arvr"
+}

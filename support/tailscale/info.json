@@ -1,0 +1,11 @@
+{
+ "name": "Tailscale",
+ "by": "Tailscale Inc.",
+ "blurb": "A private network just for your own devices, so your phone can reach your PC from anywhere with no router setup. Free for personal use.",
+ "link": "https://tailscale.com/download",
+ "for": [
+  "Playing the AR and VR games together on phones",
+  "Reaching Randis VR Suite from your phone"
+ ],
+ "fine": "Install it on your PC and your phone and sign in with the same account. Made by Tailscale Inc., not by this shop."
+}
