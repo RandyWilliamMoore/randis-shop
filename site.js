@@ -95,7 +95,8 @@ function header() {
       el("a", { class: "btn", href: "#/bookshelf" }, "Bookshelf"),
       out(SHOP.guestbook, "Guestbook", "btn"),
       shareButton("Share the shop", PUBLIC),
-      shareButton("Share Randis UDS", SHOP.repo)));
+      shareButton("Share Randis UDS", SHOP.repo),
+      playToggle()));
 }
 
 function footer() {
@@ -107,18 +108,34 @@ function footer() {
 }
 
 const byKind = kind => window.ITEMS.filter(i => i.kind === kind);
+let playButtons = false;
+try { playButtons = localStorage.getItem("shop_play_buttons") === "on"; } catch (e) {}
+function playToggle() {
+  return el("button", { class: "btn" + (playButtons ? " go" : ""), type: "button", "aria-pressed": String(playButtons), "data-act": "play-toggle", on: { click: () => {
+    playButtons = !playButtons;
+    try { localStorage.setItem("shop_play_buttons", playButtons ? "on" : "off"); } catch (e) {}
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  } } }, playButtons ? "Play buttons: on" : "Play buttons: off");
+}
+function quickPlay(i) {
+  if (!playButtons || i.status === "flagged") return null;
+  return el("span", { class: "quick-play", role: "button", tabindex: "0", "data-act": "quick-play", "aria-label": "Play " + i.name, on: {
+    click: e => { e.preventDefault(); e.stopPropagation(); location.hash = `#/${i.kind}/${i.slug}/play`; },
+    keydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); location.hash = `#/${i.kind}/${i.slug}/play`; } },
+  } }, "▶ Play");
+}
 
 function cabinet(i) {
   return el("a", { class: "cab" + (i.status === "flagged" ? " flagged" : ""), href: `#/${i.kind}/${i.slug}`, "data-item": i.slug },
     el("span", { class: "top" }, vname(i)),
     el("span", { class: "screen" }, el("img", { src: i.logo, alt: "" })),
     el("span", { class: "deck" }, el("i"), el("i"), el("i")),
-    el("span", { class: "slot" }, "INSERT COIN: FREE PLAY"));
+    el("span", { class: "slot" }, "INSERT COIN: FREE PLAY"), quickPlay(i));
 }
 
 function softwareBox(i) {
   return el("a", { class: "box" + (i.status === "flagged" ? " flagged" : ""), href: `#/${i.kind}/${i.slug}`, "data-item": i.slug },
-    el("b", {}, vname(i)), el("img", { src: i.logo, alt: "" }), el("small", {}, "BY " + i.by.toUpperCase()));
+    el("b", {}, vname(i)), el("img", { src: i.logo, alt: "" }), el("small", {}, "BY " + i.by.toUpperCase()), quickPlay(i));
 }
 
 function downloadBox(s) {
