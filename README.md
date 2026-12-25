@@ -28,6 +28,16 @@ The rail on the left reskins the whole shop: Classic, Game Store Blue, Starship 
 
 Every item, song and download has a **Share** button that copies a link like `https://randywilliammoore.github.io/randis-shop/share/games/blockwild/`. Pasted in Discord, it shows the item's picture card, name and blurb, and it opens the item in the shop. The header's **Share the shop** and **Share Randis UDS** copy the shop's and the app's links. `tools/build_share.py` writes the share pages (`share/`) and picture cards (`site/share/`, made with Microsoft Edge); `build_index.py` runs it for you.
 
+## Docker
+
+Every game, app and song here also runs from one Docker image. `ITEM` picks the product, by its folder name:
+
+```bash
+docker run --rm -p 127.0.0.1:8080:80 -e ITEM=apps/notepad ghcr.io/randywilliammoore/randis-shop:latest
+```
+
+Then open http://localhost:8080. Press Ctrl+C to stop it. Without `ITEM` it opens the whole site.
+
 ## Tests
 
 They run the real shop page in a real browser window (Edge WebView2, through pywebview), on Windows, from a test server on this computer. The window opens off screen.

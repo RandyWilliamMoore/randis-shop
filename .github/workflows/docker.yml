@@ -1,0 +1,83 @@
+name: Docker
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Image name
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ steps.name.outputs.image }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=true
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: smoke:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: |
+          up() {
+            for i in $(seq 1 50); do curl -fsS -o /dev/null http://localhost:8080/ 2>/dev/null && return 0; sleep 0.2; done
+            docker logs smoke; return 1
+          }
+          docker run -d --name smoke -p 8080:80 smoke:ci
+          up
+          curl -fsS http://localhost:8080/ | cmp - index.html
+          docker rm -f smoke
+          n=0
+          for f in games/*/item.html apps/*/item.html music/*/song.mp3; do
+            [ -f "$f" ] || continue
+            docker run -d --name smoke -e ITEM="$(dirname "$f")" -p 8080:80 smoke:ci > /dev/null
+            up
+            curl -fsSL http://localhost:8080/ | cmp - "$f"
+            docker rm -f smoke > /dev/null
+            n=$((n+1))
+          done
+          if docker run --rm -e ITEM=apps/no-such-product smoke:ci; then echo "a wrong name must fail"; exit 1; fi
+          echo "$n products opened from the image"
+          exit 0
+
+      - name: Sign in to ghcr.io
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
