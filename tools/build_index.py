@@ -48,6 +48,20 @@ def read_item(kind, slug):
     return {"kind": kind, "slug": slug, **info, "open_with": f"randisuds://open?item={kind}/{slug}", "file": f"{kind}/{slug}/item.html", "logo": f"{kind}/{slug}/{logos.pop()}", "video_pic": f"{kind}/{slug}/video.png" if "video.png" in names else None}
 
 
+def docker_ok(where, info):
+    d = info.get("docker")
+    if d is None:
+        return
+    if not isinstance(d, dict) or set(d) != {"run", "open", "note"}:
+        problem(where, "docker needs run, open and note")
+    if not isinstance(d["run"], str) or not re.fullmatch(r"docker run [^\n]*ghcr\.io/randywilliammoore/[a-z0-9-]+[^\n]*", d["run"]) or len(d["run"]) > 300:
+        problem(where, "docker.run must be one docker run line for an image under ghcr.io/randywilliammoore")
+    if d["open"] is not None and not (isinstance(d["open"], str) and re.fullmatch(r"http://localhost:\d+[\w./-]*", d["open"])):
+        problem(where, "docker.open must be a localhost link or null")
+    if not isinstance(d["note"], str) or len(d["note"]) > 300:
+        problem(where, "docker.note must be text of at most 300 characters")
+
+
 SOFT_FIELDS = {"name", "by", "version", "blurb", "download", "source", "new", "fine"}
 SOFT_ALLOWED = {"info.json"}
 
@@ -64,8 +78,9 @@ def read_software(slug):
         problem(where, f"needs info.json, and one logo at site/logos/{slug}.png or .svg")
     with open(os.path.join(ROOT, "software", slug, "info.json"), encoding="utf-8") as f:
         info = json.load(f)
-    if set(info) != SOFT_FIELDS:
+    if set(info) - {"docker"} != SOFT_FIELDS:
         problem(where, "info.json has the wrong fields")
+    docker_ok(where, info)
     for field, most in {"name": 60, "by": 40, "blurb": 400, "fine": 400}.items():
         if not isinstance(info[field], str) or not info[field].strip() or len(info[field]) > most:
             problem(where, f"{field} must be text of at most {most} characters")
@@ -98,8 +113,9 @@ def read_support(slug):
         problem(where, f"needs one logo at site/logos/{slug}.png or .svg")
     with open(os.path.join(ROOT, "support", slug, "info.json"), encoding="utf-8") as f:
         info = json.load(f)
-    if set(info) != SUPPORT_FIELDS:
+    if set(info) - {"docker"} != SUPPORT_FIELDS:
         problem(where, "info.json has the wrong fields")
+    docker_ok(where, info)
     for field, most in {"name": 60, "by": 40, "blurb": 400, "fine": 400}.items():
         if not isinstance(info[field], str) or not info[field].strip() or len(info[field]) > most:
             problem(where, f"{field} must be text of at most {most} characters")
@@ -157,8 +173,9 @@ def read_model(slug):
         problem(where, f"needs only info.json, and one logo at site/logos/{slug}.png or .svg")
     with open(os.path.join(ROOT, "models", slug, "info.json"), encoding="utf-8") as f:
         info = json.load(f)
-    if set(info) != MODEL_FIELDS:
+    if set(info) - {"docker"} != MODEL_FIELDS:
         problem(where, "info.json has the wrong fields")
+    docker_ok(where, info)
     for field, most in {"name": 60, "by": 40, "blurb": 400, "fine": 400}.items():
         if not isinstance(info[field], str) or not info[field].strip() or len(info[field]) > most:
             problem(where, f"{field} must be text of at most {most} characters")

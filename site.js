@@ -63,6 +63,34 @@ function shareButton(label, link, cls) {
 }
 const safeWeb = u => (typeof u === "string" && u.startsWith("https://") ? u : null);
 
+const DOCKER_GET = "https://docs.docker.com/get-started/get-docker/";
+const DOCKER_SHOP = "ghcr.io/randywilliammoore/randis-shop:latest";
+const dockerForItem = (kind, slug) => ({
+  run: `docker run --rm --pull always -p 127.0.0.1:8080:80 -e ITEM=${kind}/${slug} ${DOCKER_SHOP}`,
+  open: "http://localhost:8080",
+  note: "Press Ctrl+C in that window to stop it." });
+function dockerBox(name, d) {
+  if (!d || !d.run) return { button: null, panel: null };
+  const panel = el("div", { class: "inset docker", hidden: "", "data-docker": name },
+    el("b", {}, `Run ${name} in Docker`),
+    el("ol", {},
+      el("li", {}, "Install Docker if you don't have it: ", out(DOCKER_GET, "get Docker"), ". It's free for personal use."),
+      el("li", {}, "Open a terminal and run this. The first time, it downloads the image:",
+        el("code", { class: "docker-run" }, d.run),
+        el("button", { class: "btn small", type: "button", "data-act": "copy-docker", on: { click: e => {
+          const b = e.currentTarget;
+          copyText(d.run).then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Select it and copy"; });
+          setTimeout(() => { b.textContent = "Copy command"; }, 2500);
+        } } }, "Copy command")),
+      d.open ? el("li", {}, "Then open ", out(d.open, d.open), ".") : null),
+    d.note ? el("p", { class: "fine" }, d.note) : null);
+  const button = el("button", { class: "btn", type: "button", "data-act": "docker", "aria-expanded": "false", on: { click: e => {
+    panel.hidden = !panel.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
+  } } }, "Run in Docker");
+  return { button, panel };
+}
+
 function win(title, ...kids) {
   return el("section", { class: "win" },
     el("div", { class: "bar" }, el("h2", {}, title), el("span", { class: "sq", "aria-hidden": "true" }, "_"), el("span", { class: "sq", "aria-hidden": "true" }, "X")),
@@ -172,6 +200,7 @@ function supportDesk() {
 
 function supportPage(s) {
   const link = safeWeb(s.link);
+  const dock = dockerBox(s.name, s.docker);
   return [win(s.name,
     el("div", { class: "item-top" },
       el("div", { class: "item-logo" }, el("img", { src: s.logo, alt: s.name + " logo" })),
@@ -180,7 +209,9 @@ function supportPage(s) {
         el("p", {}, "By " + s.by + "."),
         el("div", { class: "actions" },
           link ? out(link, "Get " + s.name, "btn go") : null,
+          dock.button,
           el("a", { class: "btn", href: "#/support" }, "Back")),
+        dock.panel,
         el("p", { class: "fine" }, s.fine)))),
     win("What you need it for", el("div", { class: "inset" }, el("ul", { class: "news" }, ...s.for.map(t => el("li", {}, t)))))];
 }
@@ -192,6 +223,7 @@ function shelf() {
 }
 
 function modelCard(m) {
+  const dock = dockerBox(m.name, m.docker);
   return el("div", { class: "model", "data-item": m.slug },
     el("img", { src: m.logo, alt: "" }),
     el("div", {},
@@ -200,7 +232,9 @@ function modelCard(m) {
       el("p", { class: "fine" }, m.fine),
       el("div", { class: "model-links" },
         out(m.source, "Source code on GitHub", "btn go"),
-        m.paper ? el("a", { class: "btn", href: m.paper, target: "_blank", rel: "noopener noreferrer" }, "Read the white paper") : null)));
+        dock.button,
+        m.paper ? el("a", { class: "btn", href: m.paper, target: "_blank", rel: "noopener noreferrer" }, "Read the white paper") : null),
+      dock.panel));
 }
 
 function models() {
@@ -227,6 +261,7 @@ function bookshelf() {
 }
 
 function track(t) {
+  const dock = dockerBox(t.name, dockerForItem("music", t.slug));
   const audio = el("audio", { controls: "", preload: "none", src: t.file, on: {
     play: () => { document.querySelectorAll(".track audio").forEach(a => { if (a !== audio) a.pause(); }); if (window.Band) window.Band.play(audio, t.genre, t.name); },
     pause: () => { if (window.Band) window.Band.stop(audio); } } });
@@ -239,7 +274,9 @@ function track(t) {
     t.blurb ? el("p", {}, t.blurb) : null,
     el("div", { class: "track-play" }, audio,
       el("a", { class: "btn", href: t.file, download: t.download, "data-act": "download-song" }, "Download, royalty free"),
+      dock.button,
       shareButton("Share", shareLink("music", t.slug))),
+    dock.panel,
     el("div", { class: "credit" }, el("b", {}, "Credit required: "), el("span", { class: "credit-line" }, creditFor(t)), " ",
       el("button", { class: "btn small", "data-act": "copy-credit", on: { click: e => {
         const b = e.currentTarget;
@@ -264,6 +301,7 @@ function jukebox(short) {
 
 function softwarePage(s) {
   const link = safeWeb(s.download);
+  const dock = dockerBox(s.name, s.docker);
   return [win(s.name + " " + s.version,
     el("div", { class: "item-top" },
       el("div", { class: "item-logo" }, el("img", { src: s.logo, alt: s.name + " logo" })),
@@ -273,8 +311,10 @@ function softwarePage(s) {
         el("div", { class: "actions" },
           link ? out(link, `Download ${s.name} ${s.version}`, "btn go") : null,
           safeWeb(s.source) ? out(s.source, "See the code", "btn") : null,
+          dock.button,
           shareButton("Share", shareLink("software", s.slug)),
           el("a", { class: "btn", href: "#/apps" }, "Back")),
+        dock.panel,
         el("p", { class: "fine" }, s.fine)))),
     s.screenshot ? win("Screenshot", el("img", { class: "screenshot", src: s.screenshot,
       alt: `${s.name} with three tabs open: a notepad, Randis Paint, and the Randis Shop tab listing the shop's games` })) : null,
@@ -313,6 +353,7 @@ function itemPage(i) {
     ? [reviewSlot("Randy's review", i.reviews.randy, i.video_pic)]
     : [reviewSlot(`${i.by}'s review`, i.reviews.maker), reviewSlot("Randy's review", i.reviews.randy)];
   const real = safeWeb(i.real_items);
+  const dock = dockerBox(i.name, dockerForItem(i.kind, i.slug));
   return [win(vname(i),
     el("div", { class: "item-top" },
       el("div", { class: "item-logo" + (i.status === "flagged" ? " flagged" : "") }, el("img", { src: i.logo, alt: i.name + " logo" })),
@@ -324,8 +365,10 @@ function itemPage(i) {
           el("a", { class: "btn go", href: `#/${i.kind}/${i.slug}/play`, "data-act": "play" }, `Play this ${noun} here`),
           el("a", { class: "btn", href: i.file, download: `${i.slug}.html`, "data-act": "download" }, `Download just this ${noun}`),
           i.open_with ? el("a", { class: "btn", href: i.open_with, "data-act": "open-with" }, "Open With Randis UDS To Edit") : null,
+          dock.button,
           shareButton("Share", shareLink(i.kind, i.slug)),
           el("a", { class: "btn", href: `#/${i.kind}` }, "Back")),
+        i.status === "flagged" ? null : dock.panel,
         i.status === "flagged" ? null : el("p", { class: "fine" }, "Playing here runs it walled off. A downloaded copy opens as a normal page in your browser, without this wall."),
         i.status === "flagged" || !i.open_with ? null : el("p", { class: "fine" }, "Open With needs ", out(SHOP.download, "Randis UDS 0.1.2 or newer"),
           " on your computer. It asks you before it opens anything, then opens the " + noun + " as a tab you can change."),

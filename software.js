@@ -15,6 +15,11 @@ window.SOFTWARE = [
    "Already on 0.1.3 or newer? Update from the Menu."
   ],
   "fine": "Windows: run the setup from the release page. It installs for your user only, with no admin rights. Linux runs from source; see the README.",
+  "docker": {
+   "run": "docker run -d --pull always --name randis-uds --shm-size=512m -p 127.0.0.1:6080:6080 ghcr.io/randywilliammoore/randis-uds:latest",
+   "open": "http://localhost:6080/vnc.html",
+   "note": "Press Connect on that page. The app is up a few seconds after the container starts. docker stop randis-uds stops it, and docker start randis-uds brings it back with what you made."
+  },
   "logo": "site/logos/randis-uds.png",
   "screenshot": "site/screens/randis-uds.png"
  }

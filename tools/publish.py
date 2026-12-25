@@ -14,8 +14,8 @@ sometimes misses the first check; it only passes if the rerun is clean)  3 stage
 import os, re, subprocess, sys
 
 SHOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TESTS = ["link_test", "share_test", "security_test", "ship_test", "play_test", "music_test", "save_test", "pdf_maker_test", "office_ai_test"]
-QUICK = ["link_test", "share_test", "security_test"]
+TESTS = ["docker_test", "link_test", "share_test", "security_test", "ship_test", "play_test", "music_test", "save_test", "pdf_maker_test", "office_ai_test"]
+QUICK = ["docker_test", "link_test", "share_test", "security_test"]
 PER_ITEM = {"ship_test", "play_test"}
 
 

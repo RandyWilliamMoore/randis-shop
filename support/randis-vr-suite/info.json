@@ -7,5 +7,10 @@
   "Playing the AR and VR games together",
   "Playing on a phone headset with motion look"
  ],
- "fine": "Needs Python 3.9 or newer, or Docker. Free and open source (GPL-3.0)."
+ "fine": "Needs Python 3.9 or newer, or Docker. Free and open source (GPL-3.0).",
+ "docker": {
+  "run": "docker run --rm --pull always -p 127.0.0.1:8850:8850 -v randis-vr-suite:/home/app ghcr.io/randywilliammoore/randis-vr-suite:latest --host 0.0.0.0 --no-browser",
+  "open": null,
+  "note": "Open the PC link it prints in the terminal; it has your key in it. For headsets, also run: tailscale serve --bg 8850"
+ }
 }

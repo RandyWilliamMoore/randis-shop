@@ -9,6 +9,11 @@ window.MODELS = [
   "source": "https://github.com/RandyWilliamMoore/mrce",
   "paper": "bookshelf/papers/mrce-white-paper/Randis_MRCE_WhitePaper.pdf",
   "fine": "A Python package under GPL 3.0: pip install, then mrce ask or mrce bench. The offline Wikipedia data that helps fact questions is optional and not included.",
+  "docker": {
+   "run": "docker run --rm --pull always ghcr.io/randywilliammoore/mrce:latest ask \"what is 2 to the power 10\"",
+   "open": null,
+   "note": "The answer prints in the terminal. Change the question to ask your own."
+  },
   "logo": "site/logos/mrce.png"
  }
 ];
