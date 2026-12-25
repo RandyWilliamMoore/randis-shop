@@ -1,0 +1,12 @@
+{
+ "name": "Media Player",
+ "by": "Randy",
+ "blurb": "Play your own music and video files with a playlist, shuffle, repeat, speed and a seek bar.",
+ "status": "ok",
+ "real_items": null,
+ "reviews": {
+  "randy": null,
+  "maker": null
+ },
+ "version": 1
+}

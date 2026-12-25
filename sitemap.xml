@@ -5,8 +5,11 @@
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/atelier-fashion-suite/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/aura-assistant/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/bot-farm/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/calculator/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/calendar/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/chip-design-suite/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/circuit-pcb-studio/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/clock/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/club-wiki/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/code-editor/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/codex-academy/</loc></url>
@@ -15,6 +18,7 @@
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/distro-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/email-terminal/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/emoji-forge/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/file-search/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/forge-cad/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/forge-rd-suite/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/free-money-finder/</loc></url>
@@ -37,6 +41,7 @@
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/magazine-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/mcm-software/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/media-network/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/media-player/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/miner-design-suite/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/mintworks-exchange/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/money-lab/</loc></url>
@@ -45,6 +50,7 @@
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/notepad/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/open-hardware-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/pdf-maker/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/photo-viewer/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/promo-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/publishing-suite/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/quak-quak/</loc></url>
@@ -60,23 +66,29 @@
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/reach-visualizer/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/repo-scout/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/roost-chat/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/screenshot-tool/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/service-member-helper/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/shop-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/sim-phone/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/sing-in-my-voice/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/sound-recorder/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/system-resource-monitor/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/tallyglass-analytics/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/task-manager/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/templeos/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/the-dispatch/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/trading-card-studio/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/trash-bin/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/type-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/vm-suite/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/voice-forge/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/vr-avatar-designer/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/vtuber-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/weather/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/web-browser/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/web-ux-studio/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/wiki-suite/</loc></url>
+  <url><loc>https://randywilliammoore.github.io/randis-shop/share/apps/zip-tool/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/games/battle-tanks-royale/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/games/bindy-and-louis/</loc></url>
   <url><loc>https://randywilliammoore.github.io/randis-shop/share/games/blockwild/</loc></url>

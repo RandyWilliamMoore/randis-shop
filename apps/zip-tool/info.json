@@ -1,0 +1,12 @@
+{
+ "name": "Zip Tool",
+ "by": "Randy",
+ "blurb": "Open a .zip to see what is inside and take out one file or all of them, or pack files and folders into a new .zip. The shop page does not save .zip files, so a new one can't be kept from here; taking files out works.",
+ "status": "ok",
+ "real_items": null,
+ "reviews": {
+  "randy": null,
+  "maker": null
+ },
+ "version": 1
+}

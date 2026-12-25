@@ -1,0 +1,594 @@
+<!doctype html>
+<!-- Made with Randis UDS by Randy Moore - https://github.com/RandyWilliamMoore/randis-uds - https://ko-fi.com/moorescombinatoricsmatrix -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zip Tool</title>
+<style>*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e1f24;color:#e8e6e3;font:14px system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#2a2c33;border-bottom:1px solid #3a3d46;flex-wrap:wrap}
+.bar .grow{flex:1}
+button,select,.btn,input[type=text],input[type=search],input[type=number],input[type=date],input[type=time],input[type=datetime-local],textarea{background:#3a3d46;color:#e8e6e3;border:1px solid #50545f;border-radius:5px;padding:5px 10px;font:inherit}
+button,.btn{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:hover,.btn:hover{background:#474b56}
+button:disabled{opacity:.45;cursor:default}
+button.on,.btn.on{background:#3c6fd8;border-color:#5a8af0;color:#fff}
+button.go{background:#2f8f5b;border-color:#45b277;color:#fff}
+button.bad{background:#a53c3c;border-color:#c85a5a;color:#fff}
+input[type=text],input[type=search],textarea{background:#1e1f24}
+.main{flex:1;min-height:0;overflow:auto;position:relative}
+.status{display:flex;gap:16px;padding:3px 10px;background:#2a2c33;border-top:1px solid #3a3d46;color:#a9a6a0;font-size:12px;min-height:22px;align-items:center}
+.status .note{margin-left:auto;text-align:right}
+.muted{color:#a9a6a0}
+.sel{background:#2d4f8f!important;outline:1px solid #5a8af0}
+.item{cursor:default;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rk-menu{position:fixed;z-index:1000;min-width:170px;background:#2a2c33;border:1px solid #50545f;border-radius:6px;padding:4px;box-shadow:0 6px 22px #0009}
+.rk-menu div{padding:7px 12px;border-radius:4px;display:flex;gap:18px;cursor:default;user-select:none}
+.rk-menu div span:last-child{margin-left:auto;color:#a9a6a0;font-size:12px}
+.rk-menu div.hi{background:#3c6fd8;color:#fff}
+.rk-menu div.hi span:last-child{color:#dde}
+.rk-menu div.off{opacity:.45}
+.rk-menu hr{border:0;border-top:1px solid #3a3d46;margin:4px 2px}
+.rk-toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#2a2c33;border:1px solid #5a8af0;border-radius:6px;padding:8px 14px;z-index:1100;max-width:90vw;box-shadow:0 4px 16px #0008}
+.rk-shade{position:fixed;inset:0;background:#0008;z-index:900;display:flex;align-items:center;justify-content:center}
+.rk-dlg{background:#2a2c33;border:1px solid #50545f;border-radius:8px;padding:14px 16px;min-width:280px;max-width:94vw;max-height:90vh;overflow:auto}
+.rk-dlg h3{margin:0 0 10px;font-size:16px}
+.rk-dlg label{display:block;margin:8px 0 3px;color:#c8c5c0;font-size:13px}
+.rk-dlg input,.rk-dlg select,.rk-dlg textarea{width:100%}
+.rk-dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media (max-width:640px),(pointer:coarse){
+ button,select,.btn,input[type=text],input[type=search]{padding:9px 12px;font-size:15px}
+ .rk-menu div{padding:12px 14px;font-size:15px}
+ .bar{gap:5px;padding:6px}
+}
+.rk-osbox{width:min(560px,94vw)}
+.rk-osbar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.rk-osbar .where{color:#c8c5c0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-oslist{height:min(300px,45vh);overflow:auto;border:1px solid #50545f;border-radius:6px;background:#1f2026;outline:none}
+.rk-osrow{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;cursor:default;user-select:none;border-bottom:1px solid #2c2e35}
+.rk-osrow:hover{background:#30333b}.rk-osrow.sel{background:#3c5a96}.rk-osrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-osbox .row{display:flex;gap:8px;margin-top:12px}
+
+#list{outline:0;padding:4px 0}
+.row{display:grid;grid-template-columns:1fr 90px 90px;gap:10px;padding:7px 12px;border-bottom:1px solid #2a2c33;align-items:center}
+.row.head{color:#a9a6a0;font-size:12px;position:sticky;top:0;background:#1e1f24;z-index:1}
+.row .nm{overflow-wrap:anywhere}
+#title{font-weight:600}
+#empty{padding:40px 20px;text-align:center;color:#a9a6a0}
+@media (max-width:640px){.row{grid-template-columns:1fr 70px}.row .pk{display:none}}
+</style></head><body>
+<div class="bar"><button id="newZ" title="Ctrl+N">New zip</button><button id="openZ" title="Ctrl+O">Open a zip</button><span class="grow"></span><span id="title"></span></div>
+<div class="bar" id="packBar"><button class="go" id="addF" title="Ctrl+Shift+A">Add files</button><button id="addD">Add a folder</button><input type="text" id="zname" value="files.zip" aria-label="Zip name" style="width:150px"><select id="lvl" aria-label="Packing"><option value="deflate">Smaller</option><option value="store">Faster (no squeeze)</option></select><button class="go" id="make" title="Ctrl+S">Make zip</button></div>
+<div class="bar" id="openBar" hidden><button class="go" id="exAll" title="Ctrl+E">Take out all</button><button id="exSel" title="Enter">Take out picked</button><button id="toNew">Pack picked into a new zip</button></div>
+<div class="main"><div id="list" tabindex="0"></div></div>
+<div class="status"><span id="info"></span><span class="note">Everything happens on your device.</span></div>
+<script>(function () {
+  const RK = window.RK = {};
+  RK.HOST = window.parent !== window;
+  RK.$ = (s, r) => (r || document).querySelector(s);
+  RK.$$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  RK.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  RK.size = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
+  RK.pad = n => String(n).padStart(2, "0");
+  RK.typing = e => { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); };
+
+  if (RK.HOST) addEventListener("message", e => { if (e.source === parent && e.data && e.data.uds === "store-none") RK.shop = true; });
+  RK.store = function (key, onLoad) {
+    RK.stored = true;
+    let mode = "none", done = false;
+    const finish = d => { if (done) return; done = true; setTimeout(() => onLoad(d == null ? null : d, mode)); };
+    const local = () => { try { const t = localStorage.getItem("randis-" + key); localStorage.setItem("randis-probe", "1"); mode = "local"; finish(t ? JSON.parse(t) : null); } catch (e) { mode = "none"; finish(null); } };
+    if (RK.HOST) {
+      addEventListener("message", e => {
+        const d = e.data; if (!d || typeof d.uds !== "string" || e.source !== parent) return;
+        if (d.uds === "store") { mode = "host"; finish(d.data && d.data.v === 1 ? d.data.s : null); }
+        else if (d.uds === "store-none") { mode = "none"; finish(null); }
+      });
+      parent.postMessage({ uds: "store-get" }, "*");
+      setTimeout(() => { if (!done) local(); }, 1500);
+    } else local();
+    let t = 0;
+    return function save(data, now) {
+      clearTimeout(t);
+      const go = () => {
+        if (mode === "host") parent.postMessage({ uds: "store-set", data: { v: 1, s: data } }, "*");
+        else if (mode === "local") try { localStorage.setItem("randis-" + key, JSON.stringify(data)); } catch (e) { RK.toast("Could not keep that: this browser's storage is full."); }
+      };
+      if (now) go(); else t = setTimeout(go, 400);
+      return mode;
+    };
+  };
+  RK.keptNote = mode => mode === "none" ? "Nothing is kept here: it resets when you close it." : "Kept on this device.";
+
+  let toastT = 0;
+  RK.toast = (msg, ms) => {
+    let t = RK.$(".rk-toast");
+    if (!t) { t = document.createElement("div"); t.className = "rk-toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    t.textContent = msg; t.style.display = "block";
+    clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = "none"; }, ms || 2600);
+  };
+
+  let menuEl = null, menuKeys = null;
+  RK.closeMenu = () => { if (menuEl) { menuEl.remove(); menuEl = null; removeEventListener("keydown", menuKeys, true); } };
+  RK.menu = (x, y, items) => {
+    RK.closeMenu();
+    const m = menuEl = document.createElement("div");
+    m.className = "rk-menu"; m.setAttribute("role", "menu");
+    const rows = [];
+    items.filter(Boolean).forEach(it => {
+      if (it === "-") { m.append(document.createElement("hr")); return; }
+      const d = document.createElement("div");
+      d.setAttribute("role", "menuitem");
+      d.innerHTML = "<span>" + RK.esc(it.label) + "</span><span>" + RK.esc(it.key || "") + "</span>";
+      if (it.off) d.className = "off";
+      else { rows.push(d); d.onpointerup = ev => { ev.stopPropagation(); RK.closeMenu(); it.act(); }; d.onpointerenter = () => hi(rows.indexOf(d)); }
+      m.append(d);
+    });
+    let cur = -1;
+    const hi = i => { rows.forEach(r => r.classList.remove("hi")); cur = i; if (rows[i]) rows[i].classList.add("hi"); };
+    document.body.append(m);
+    const w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(2, Math.min(x, innerWidth - w - 2)) + "px";
+    m.style.top = Math.max(2, Math.min(y, innerHeight - h - 2)) + "px";
+    menuKeys = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); RK.closeMenu(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); hi((cur + 1) % rows.length); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); hi((cur - 1 + rows.length) % rows.length); }
+      else if (e.key === "Enter" && rows[cur]) { e.preventDefault(); e.stopPropagation(); rows[cur].onpointerup(e); }
+    };
+    addEventListener("keydown", menuKeys, true);
+    setTimeout(() => hi(-1));
+  };
+  addEventListener("pointerdown", e => { if (menuEl && !menuEl.contains(e.target)) RK.closeMenu(); }, true);
+  addEventListener("blur", () => RK.closeMenu());
+
+  RK.press = (root, sel, h) => {
+    let last = { t: 0, x: 0, y: 0, el: null }, lp = 0, lpFired = false, sx = 0, sy = 0, touchDbl = -1e9, lastPt = "mouse";
+    const find = e => sel ? e.target.closest(sel) : root;
+    root.addEventListener("pointerdown", e => {
+      const el = find(e); if (!el || !root.contains(el)) return;
+      lpFired = false; sx = e.clientX; sy = e.clientY; lastPt = e.pointerType;
+      if (e.pointerType !== "mouse" && h.menu) {
+        clearTimeout(lp);
+        lp = setTimeout(() => { lpFired = true; last.t = 0; h.menu(el, sx, sy, e); }, 550);
+      }
+    });
+    root.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearTimeout(lp); });
+    root.addEventListener("pointerup", () => clearTimeout(lp));
+    root.addEventListener("pointercancel", () => clearTimeout(lp));
+    root.addEventListener("click", e => {
+      const el = find(e); if (!el || !root.contains(el)) return;
+      if (lpFired) { lpFired = false; e.preventDefault(); return; }
+      const touch = e.pointerType ? e.pointerType !== "mouse" : (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+      if (h.click) h.click(el, e);
+      if (touch && h.dbl) {
+        const now = e.timeStamp || performance.now();
+        if (last.el === el && now - last.t < 450 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) { last.t = 0; touchDbl = performance.now(); h.dbl(el, e); }
+        else last = { t: now, x: e.clientX, y: e.clientY, el };
+      }
+    });
+    root.addEventListener("dblclick", e => {
+      const el = find(e); if (!el || !root.contains(el) || !h.dbl) return;
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+      if (lastPt !== "mouse" || performance.now() - touchDbl < 800) return;
+      h.dbl(el, e);
+    });
+    root.addEventListener("contextmenu", e => {
+      const el = find(e); if (!el || !root.contains(el) || !h.menu) return;
+      e.preventDefault();
+      if (lpFired) return;
+      clearTimeout(lp); h.menu(el, e.clientX, e.clientY, e);
+    });
+  };
+
+  RK.list = (root, sel, h) => {
+    const items = () => RK.$$(sel, root);
+    let anchor = null;
+    const api = {
+      get: () => items().filter(x => x.classList.contains("sel")),
+      clear: () => items().forEach(x => x.classList.remove("sel")),
+      pick: (el, e) => {
+        const all = items();
+        if (e && e.shiftKey && anchor && all.includes(anchor)) {
+          const a = all.indexOf(anchor), b = all.indexOf(el);
+          if (!(e.ctrlKey || e.metaKey)) api.clear();
+          all.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => x.classList.add("sel"));
+        } else if (e && (e.ctrlKey || e.metaKey)) { el.classList.toggle("sel"); anchor = el; }
+        else { api.clear(); el.classList.add("sel"); anchor = el; }
+        el.scrollIntoView({ block: "nearest" });
+        if (h.change) h.change(api.get());
+      },
+      all: () => { items().forEach(x => x.classList.add("sel")); if (h.change) h.change(api.get()); }
+    };
+    root.tabIndex = root.tabIndex >= 0 ? root.tabIndex : 0;
+    RK.press(root, sel, {
+      click: (el, e) => api.pick(el, e),
+      dbl: el => { api.clear(); el.classList.add("sel"); anchor = el; if (h.open) h.open(el); },
+      menu: (el, x, y) => { if (!el.classList.contains("sel")) api.pick(el); if (h.menu) h.menu(api.get(), x, y); }
+    });
+    root.addEventListener("pointerdown", e => { if (!e.target.closest(sel) && e.target === root) { api.clear(); if (h.change) h.change([]); } });
+    root.addEventListener("contextmenu", e => { if (!e.target.closest(sel) && h.blank) { e.preventDefault(); h.blank(e.clientX, e.clientY); } });
+    root.addEventListener("keydown", e => {
+      if (RK.typing(e)) return;
+      const all = items(); if (!all.length) return;
+      const cur = api.get(), i = cur.length ? all.indexOf(cur[cur.length - 1]) : -1;
+      const cols = h.cols ? h.cols() : 1;
+      const mv = d => { e.preventDefault(); api.pick(all[Math.max(0, Math.min(all.length - 1, i < 0 ? 0 : i + d))], e.shiftKey ? e : null); };
+      if (e.key === "ArrowDown") mv(cols);
+      else if (e.key === "ArrowUp") mv(-cols);
+      else if (e.key === "ArrowRight" && cols > 1) mv(1);
+      else if (e.key === "ArrowLeft" && cols > 1) mv(-1);
+      else if (e.key === "Home") { e.preventDefault(); api.pick(all[0]); }
+      else if (e.key === "End") { e.preventDefault(); api.pick(all[all.length - 1]); }
+      else if (e.key === "Enter" && cur.length && h.open) { e.preventDefault(); h.open(cur[0]); }
+      else if (e.key === "Delete" && cur.length && h.del) { e.preventDefault(); h.del(cur, e.shiftKey); }
+      else if (e.key === "F2" && cur.length && h.rename) { e.preventDefault(); h.rename(cur[0]); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); api.all(); }
+      else if (e.key === "Escape") { api.clear(); if (h.change) h.change([]); }
+    });
+    return api;
+  };
+
+  RK.keys = map => addEventListener("keydown", e => {
+    if (RK.$(".rk-shade") || menuEl || e.defaultPrevented) return;
+    const k = (e.ctrlKey || e.metaKey ? "ctrl+" : "") + (e.altKey ? "alt+" : "") + (e.shiftKey && (e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey) ? "shift+" : "") + (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    const f = map[k]; if (!f) return;
+    if ((k === " " || k === "Enter") && e.target && e.target.tagName === "BUTTON") return;
+    if (RK.typing(e) && !/^ctrl\+|^F\d|^Escape$/.test(k)) return;
+    if (f(e) !== false) e.preventDefault();
+  });
+
+  const inShop = async () => {
+    if (!RK.HOST) return false;
+    if (RK.shop === undefined && !RK.stored) { parent.postMessage({ uds: "store-get" }, "*"); for (let i = 0; i < 14 && !RK.shop; i++) await new Promise(r => setTimeout(r, 50)); }
+    return !!RK.shop;
+  };
+  const askShop = (name, blob) => new Promise(res => {
+    const hear = e => { if (e.source === parent && e.data && e.data.uds === "exported") end(e.data); };
+    const end = d => { clearTimeout(late); removeEventListener("message", hear); res(d); };
+    const late = setTimeout(() => end({ ok: false }), 20000);
+    addEventListener("message", hear);
+    parent.postMessage({ uds: "export-file", name, data: blob }, "*");
+  });
+  let saves = Promise.resolve();
+  const shopSave = (name, blob) => saves = saves.then(async () => {
+    let r = await askShop(name, blob);
+    if (!r.ok) { await new Promise(q => setTimeout(q, 1600)); r = await askShop(name, blob); }
+    if (!r.ok) RK.toast("Not saved: the shop page can't save " + ((/\.[a-z0-9]{1,5}$/i.exec(name) || ["this kind of"])[0]) + " files.", 6000);
+    return r.ok ? undefined : false;
+  });
+  RK.download = async (name, blob) => {
+    if (await inShop()) return shopSave(name, blob);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  };
+  RK.pick = (accept, multiple, folder) => new Promise(res => {
+    const i = document.createElement("input");
+    i.type = "file"; if (accept) i.accept = accept; i.multiple = !!multiple; if (folder) i.webkitdirectory = true;
+    i.style.display = "none"; document.body.append(i);
+    i.onchange = () => { res([...i.files]); i.remove(); };
+    i.click();
+  });
+  RK.drop = (el, cb) => {
+    el.addEventListener("dragover", e => { e.preventDefault(); });
+    el.addEventListener("drop", e => { e.preventDefault(); const f = [...(e.dataTransfer.files || [])]; if (f.length) cb(f); });
+  };
+
+  RK.dialog = (title, fields, ok) => new Promise(res => {
+    const sh = document.createElement("div"); sh.className = "rk-shade";
+    const d = document.createElement("form"); d.className = "rk-dlg"; d.setAttribute("role", "dialog");
+    d.innerHTML = "<h3>" + RK.esc(title) + "</h3>";
+    const ins = {};
+    (fields || []).forEach(f => {
+      if (f.text) { const p = document.createElement("p"); p.textContent = f.text; p.style.margin = "4px 0"; d.append(p); return; }
+      const l = document.createElement("label"); l.textContent = f.label; d.append(l);
+      let i;
+      if (f.options) { i = document.createElement("select"); f.options.forEach(o => { const op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; i.append(op); }); }
+      else if (f.type === "area") { i = document.createElement("textarea"); i.rows = 3; }
+      else { i = document.createElement("input"); i.type = f.type || "text"; }
+      if (f.value != null) i.value = f.value;
+      i.name = f.name; ins[f.name] = i; d.append(i);
+    });
+    const row = document.createElement("div"); row.className = "row";
+    const no = document.createElement("button"); no.type = "button"; no.textContent = "Cancel";
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "go"; yes.textContent = ok || "OK";
+    row.append(no, yes); d.append(row); sh.append(d); document.body.append(sh);
+    const end = v => { sh.remove(); removeEventListener("keydown", esc, true); res(v); };
+    const esc = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(null); } };
+    addEventListener("keydown", esc, true);
+    no.onclick = () => end(null);
+    sh.addEventListener("pointerdown", e => { if (e.target === sh) end(null); });
+    const take = () => { const v = {}; for (const k in ins) v[k] = ins[k].value; end(v); };
+    d.onsubmit = e => { e.preventDefault(); take(); };
+    yes.onclick = take;
+    d.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.tagName !== "TEXTAREA" && e.target !== no) { e.preventDefault(); take(); } });
+    const first = Object.values(ins)[0]; (first || yes).focus(); if (first && first.select) first.select();
+  });
+  RK.confirm = (title, text, ok) => RK.dialog(title, [{ text }], ok).then(v => v !== null);
+
+  RK.zoom = (el, h) => {
+    const pts = new Map(); let d0 = 0;
+    el.addEventListener("pointerdown", e => { pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } });
+    el.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+      if (pts.size === 2 && d0) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); h.pinch(d / d0, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); d0 = d; }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0; };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    RK.zoom.count = () => pts.size;
+    el.addEventListener("wheel", e => { if (h.wheel) { e.preventDefault(); h.wheel(e); } }, { passive: false });
+    return () => pts.size;
+  };
+  RK.os = (function () {
+    const wait = new Map();
+    let seq = 0;
+    addEventListener("message", e => { const d = e.data; if (d && d.rwv === "ret" && wait.has(d.cid)) { const w = wait.get(d.cid); wait.delete(d.cid); clearTimeout(w.t); w.res(d.result); } });
+    const call = (method, args, ms) => new Promise(res => {
+      if (!RK.HOST) return res({ error: "not in Randis OS" });
+      const cid = "rk" + (++seq), t = setTimeout(() => { wait.delete(cid); res({ error: "Randis OS did not answer" }); }, ms || 15000);
+      wait.set(cid, { res, t });
+      try { parent.postMessage({ rwv: "call", cid, method, args: args || [] }, "*"); } catch (e) { clearTimeout(t); wait.delete(cid); res({ error: String(e) }); }
+    });
+    const bad = r => !r || (typeof r === "object" && !Array.isArray(r) && r.error);
+    const toBlob = r => { const b = atob(r.b64 || ""), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u]); };
+    let probe = null;
+    const o = { call, bad, toBlob, on: false };
+    o.ready = () => probe || (probe = call("os_list", ["/trash"], 4000).then(r => (o.on = Array.isArray(r))));
+    const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", avif: "image/avif", ico: "image/x-icon",
+      mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", oga: "audio/ogg", flac: "audio/flac", m4a: "audio/mp4", aac: "audio/aac", opus: "audio/ogg",
+      mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", mkv: "video/x-matroska", ogv: "video/ogg", webm: "video/webm", zip: "application/zip", txt: "text/plain" };
+    o.mime = name => MIME[(name.match(/\.([^./]+)$/) || [])[1]?.toLowerCase()] || "";
+    o.readFile = async (path, rel) => {
+      const parts = []; let off = 0, total = 1, name = path.split("/").pop();
+      while (off < total) {
+        const r = await call("os_read", [path, off, 3145728], 60000);
+        if (bad(r)) throw new Error(r ? r.error : "could not read " + path);
+        total = r.total; if (total > 67108864) throw new Error(name + " is too big to open here (64 MB at most)");
+        parts.push(toBlob(r)); off += r.size; if (!r.size) break;
+      }
+      const f = new File(parts, name, { type: o.mime(name), lastModified: Date.now() });
+      f.osPath = path; if (rel) Object.defineProperty(f, "webkitRelativePath", { value: rel });
+      return f;
+    };
+    const b64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).replace(/^[^,]*,/, "")); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); });
+    o.writeFile = async (path, blob, how) => {
+      let r = null;
+      for (let off = 0; off === 0 || off < blob.size; off += 2097152) {
+        const w = await call("os_write", [r ? r.path : path, await b64(blob.slice(off, off + 2097152)), r ? "add" : (how || "new")], 60000);
+        if (bad(w)) { if (r) await call("os_trash", [r.path]); throw new Error(w ? w.error : "could not save"); }
+        r = w;
+      }
+      return r;
+    };
+    return o;
+  })();
+  let osDir = "/home";
+  RK.osBox = (mode, opt) => new Promise(res => {
+    opt = opt || {};
+    const acc = (opt.accept || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    const fits = n => !acc.length || acc.some(a => a[0] === "." ? n.toLowerCase().endsWith(a) : a.endsWith("/*") ? RK.os.mime(n).startsWith(a.slice(0, -1)) : RK.os.mime(n) === a);
+    const sh = document.createElement("div"); sh.className = "rk-shade";
+    const d = document.createElement("div"); d.className = "rk-dlg rk-osbox"; d.setAttribute("role", "dialog");
+    const title = mode === "save" ? "Save on the Randis OS disk" : mode === "dir" ? (opt.title || "Pick a folder on the Randis OS disk") : mode === "folder" ? "Open a folder from the Randis OS disk" : "Open from the Randis OS disk";
+    d.innerHTML = `<h3>${RK.esc(title)}</h3><div class="rk-osbar"><button type="button" class="up" title="Backspace">⬑ Up</button><span class="where"></span></div><div class="rk-oslist" tabindex="0"></div>` +
+      (mode === "save" ? '<label>File name</label><input class="nm" type="text">' : "") +
+      '<div class="row"><button type="button" class="pc">This computer…</button><span style="flex:1"></span><button type="button" class="no">Cancel</button><button type="button" class="go yes"></button></div>';
+    const L = d.querySelector(".rk-oslist"), yes = d.querySelector(".yes"), nm = d.querySelector(".nm");
+    yes.textContent = mode === "save" ? "Save" : mode === "open" ? "Open" : mode === "folder" ? "Open this folder" : "Use this folder";
+    if (nm) nm.value = opt.name || "file";
+    if (mode !== "save" && mode !== "open" && mode !== "folder") d.querySelector(".pc").remove();
+    sh.append(d); document.body.append(sh);
+    let rows = [], picked = new Set(), busy = false, ask = 0;
+    const end = v => { sh.remove(); removeEventListener("keydown", keys, true); res(v); };
+    const go = async dir => {
+      const me = ++ask, r = await RK.os.call("os_list", [dir]);
+      if (me !== ask) return;
+      if (RK.os.bad(r)) { if (dir !== "/") return go("/"); L.textContent = r ? r.error : "The disk did not answer."; return; }
+      osDir = dir; picked.clear();
+      d.querySelector(".where").textContent = dir;
+      rows = r.filter(e => e.dir || (mode !== "dir" && mode !== "folder" && (mode === "save" || fits(e.name)))).sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+      L.innerHTML = rows.length ? "" : '<div class="muted" style="padding:8px">Nothing here.</div>';
+      rows.forEach((e, i) => { const el = document.createElement("div"); el.className = "rk-osrow" + (e.dir ? " dir" : ""); el.dataset.i = i; el.innerHTML = `<span>${e.dir ? "📁" : "📄"} ${RK.esc(e.name)}</span><span class="muted">${e.dir ? "" : RK.size(e.size)}</span>`; L.append(el); });
+    };
+    const up = () => { if (osDir !== "/") go(osDir.replace(/\/[^/]+$/, "") || "/"); };
+    const mark = () => L.querySelectorAll(".rk-osrow").forEach(el => el.classList.toggle("sel", picked.has(+el.dataset.i)));
+    const done = async () => {
+      if (busy) return;
+      if (mode === "save") { const n = nm.value.trim().replace(/[\\/:*?"<>|]/g, "_"); if (!n) return nm.focus(); return end((osDir === "/" ? "" : osDir) + "/" + n); }
+      if (mode === "dir") return end(osDir);
+      let files = [];
+      busy = true; yes.textContent = "Opening…";
+      try {
+        if (mode === "folder") {
+          const base = osDir.split("/").pop() || "disk", walk = async (dir, rel, depth) => {
+            const r = await RK.os.call("os_list", [dir]); if (RK.os.bad(r)) return;
+            for (const e of r) { if (files.length >= 500) return; if (e.dir) { if (depth < 4) await walk(e.path, rel + "/" + e.name, depth + 1); } else if (fits(e.name)) files.push(await RK.os.readFile(e.path, rel + "/" + e.name)); }
+          };
+          await walk(osDir, base, 0);
+        } else for (const i of [...picked].sort((a, b) => a - b)) if (!rows[i].dir) files.push(await RK.os.readFile(rows[i].path));
+      } catch (e) { busy = false; yes.textContent = "Open"; return RK.toast(String(e.message || e), 5000); }
+      end(files);
+    };
+    L.addEventListener("click", e => {
+      const el = e.target.closest(".rk-osrow"); if (!el) return; const r = rows[+el.dataset.i];
+      if (r.dir) return go(r.path);
+      if (mode === "save") { nm.value = r.name; return; }
+      if (!opt.multiple || !(e.ctrlKey || e.metaKey || e.shiftKey)) picked.clear();
+      picked.has(+el.dataset.i) ? picked.delete(+el.dataset.i) : picked.add(+el.dataset.i); mark();
+    });
+    L.addEventListener("dblclick", e => { const el = e.target.closest(".rk-osrow"); if (el && !rows[+el.dataset.i].dir && mode === "open") { picked = new Set([+el.dataset.i]); done(); } });
+    const keys = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(null); }
+      else if (e.key === "Enter" && e.target !== d.querySelector(".no") && e.target !== pc) { e.preventDefault(); e.stopPropagation(); done(); }
+      else if (e.key === "Backspace" && !RK.typing(e)) { e.preventDefault(); e.stopPropagation(); up(); }
+    };
+    addEventListener("keydown", keys, true);
+    d.querySelector(".up").onclick = up;
+    d.querySelector(".no").onclick = () => end(null);
+    const pc = d.querySelector(".pc"); if (pc) pc.onclick = () => end("pc");
+    yes.onclick = done;
+    sh.addEventListener("pointerdown", e => { if (e.target === sh) end(null); });
+    go(opt.dir || osDir);
+    (nm || L).focus(); if (nm) nm.setSelectionRange(0, nm.value.replace(/\.[^.]*$/, "").length || nm.value.length);
+  });
+  RK.osSave = async (name, blob) => {
+    const p = await RK.osBox("save", { name });
+    if (p === "pc") { webDownload(name, blob); return null; }
+    if (!p) return null;
+    try { const r = await RK.os.writeFile(p, blob); RK.toast("Saved " + r.path); return r.path; }
+    catch (e) { RK.toast("Could not save: " + (e.message || e), 5000); return null; }
+  };
+  const webPick = RK.pick, webDownload = RK.download;
+  RK.pick = (accept, multiple, folder) => !RK.os.on ? webPick(accept, multiple, folder) :
+    RK.osBox(folder ? "folder" : "open", { accept, multiple }).then(v => v === "pc" ? webPick(accept, multiple, folder) : v || []);
+  RK.download = (name, blob) => RK.os.on ? RK.osSave(name, blob) : webDownload(name, blob);
+  if (RK.HOST) RK.os.ready();
+  RK.task = { id: Math.random().toString(36).slice(2, 10), t0: Date.now(), busy: [] };
+  try {
+    new PerformanceObserver(l => l.getEntries().forEach(e => RK.task.busy.push([e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] });
+  } catch (e) {}
+  RK.task.load = () => { const now = performance.now(); RK.task.busy = RK.task.busy.filter(b => b[0] > now - 5000); return Math.min(100, Math.round(RK.task.busy.reduce((a, b) => a + b[1], 0) / 50)); };
+  RK.task.info = () => ({ a: "me", id: RK.task.id, name: document.title, t0: RK.task.t0, heap: performance.memory ? performance.memory.usedJSHeapSize : null, busy: RK.task.load(), self: !!RK.task.self });
+  RK.task.end = () => {
+    try { RK.task.bc.postMessage({ a: "bye", id: RK.task.id }); RK.task.bc.close(); } catch (e) {}
+    const top = setTimeout(() => {}, 0);
+    for (let i = 0; i <= top; i++) { clearTimeout(i); clearInterval(i); }
+    document.body.innerHTML = '<div style="margin:auto;text-align:center;padding:30px;color:#a9a6a0">Task Manager ended this program.<br><br><button onclick="location.reload()">Start it again</button></div>';
+  };
+  try {
+    RK.task.bc = new BroadcastChannel("randis-tasks");
+    RK.task.bc.onmessage = m => { const d = m.data || {}; if (d.q === "who") RK.task.bc.postMessage(RK.task.info()); else if (d.q === "end" && d.id === RK.task.id && !RK.task.self) RK.task.end(); };
+    addEventListener("pagehide", () => { try { RK.task.bc.postMessage({ a: "bye", id: RK.task.id }); } catch (e) {} });
+  } catch (e) {}
+})();
+
+RK.saveDir = () => typeof window.randisSaveDir === "string" ? window.randisSaveDir : "";
+(function () {
+  const $ = RK.$;
+  let mode = "pack", pack = [], ents = [], zipName = "";
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function squeeze(u, how) {
+    if (!window.CompressionStream) return null;
+    try { const s = new Blob([u]).stream().pipeThrough(new CompressionStream(how)); return new Uint8Array(await new Response(s).arrayBuffer()); } catch (e) { return null; }
+  }
+  async function unsqueeze(u) { const s = new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return new Uint8Array(await new Response(s).arrayBuffer()); }
+  const dos = d => ({ t: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), d: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() });
+  async function makeZip(items, store) {
+    const enc = new TextEncoder(), parts = [], cent = []; let off = 0;
+    for (const it of items) {
+      const raw = new Uint8Array(await it.blob.arrayBuffer()), name = enc.encode(it.path), crc = crc32(raw);
+      let data = raw, method = 0;
+      if (!store && raw.length > 64) { const z = await squeeze(raw, "deflate-raw"); if (z && z.length < raw.length) { data = z; method = 8; } }
+      if (data.length > 0xFFFFFFF0 || off > 0xFFFFFFF0) throw "too big for a plain zip (over 4 GB)";
+      const { t, d } = dos(new Date(it.date || Date.now()));
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true); h.setUint16(10, t, true); h.setUint16(12, d, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, raw.length, true); h.setUint16(26, name.length, true);
+      parts.push(h.buffer, name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 0x031e, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true); c.setUint16(12, t, true); c.setUint16(14, d, true);
+      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, raw.length, true); c.setUint16(28, name.length, true); c.setUint32(38, 0o100644 << 16, true); c.setUint32(42, off, true);
+      cent.push(c.buffer, name);
+      off += 30 + name.length + data.length;
+    }
+    const csize = cent.reduce((a, b) => a + (b.byteLength || b.length), 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, items.length, true); e.setUint16(10, items.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cent, e.buffer], { type: "application/zip" });
+  }
+  async function readZip(file) {
+    const buf = new Uint8Array(await file.arrayBuffer()), v = new DataView(buf.buffer);
+    let e = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw "this is not a zip file";
+    const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = [];
+    if (p === 0xFFFFFFFF) throw "zips over 4 GB are not supported";
+    const dec8 = new TextDecoder("utf-8"), dec4 = new TextDecoder("ibm866");
+    for (let i = 0; i < n; i++) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw "the zip's file list is damaged";
+      const flags = v.getUint16(p + 8, true), method = v.getUint16(p + 10, true), crc = v.getUint32(p + 16, true), csz = v.getUint32(p + 20, true), usz = v.getUint32(p + 24, true);
+      const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true), tm = v.getUint16(p + 12, true), dt = v.getUint16(p + 14, true);
+      const name = (flags & 0x800 ? dec8 : dec4).decode(buf.subarray(p + 46, p + 46 + nl));
+      const date = new Date(((dt >> 9) & 127) + 1980, ((dt >> 5) & 15) - 1, dt & 31, tm >> 11, (tm >> 5) & 63, (tm & 31) * 2);
+      out.push({ name, method, crc, csz, usz, lo, date, dir: name.endsWith("/"), locked: !!(flags & 1), buf });
+      p += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  async function entryBlob(en) {
+    if (en.locked) throw en.name + " has a password; that is not supported";
+    const v = new DataView(en.buf.buffer), s = en.lo + 30 + v.getUint16(en.lo + 26, true) + v.getUint16(en.lo + 28, true), raw = en.buf.subarray(s, s + en.csz);
+    let data;
+    if (en.method === 0) data = raw; else if (en.method === 8) data = await unsqueeze(raw); else throw en.name + " uses a packing kind this tool does not read (" + en.method + ")";
+    if (crc32(data) !== en.crc) throw en.name + " is damaged (check failed)";
+    return new Blob([data]);
+  }
+  function setMode(m) { mode = m; $("#packBar").hidden = m !== "pack"; $("#openBar").hidden = m !== "open"; draw(); }
+  function draw() {
+    const L = $("#list");
+    const rows = mode === "pack" ? pack.map((p, i) => ({ i, name: p.path, size: p.blob.size, x: "" })) : ents.filter(e => !e.dir).map(e => ({ i: ents.indexOf(e), name: e.name, size: e.usz, x: e.usz ? Math.round(100 - e.csz * 100 / e.usz) + "% smaller" : "" }));
+    L.innerHTML = '<div class="row head"><span>Name</span><span>Size</span><span class="pk">' + (mode === "pack" ? "" : "Packed") + "</span></div>";
+    rows.forEach(r => { const d = document.createElement("div"); d.className = "row item"; d.dataset.i = r.i; d.innerHTML = `<span class="nm">${RK.esc(r.name)}</span><span>${RK.size(r.size)}</span><span class="pk muted">${r.x}</span>`; L.append(d); });
+    if (!rows.length) L.insertAdjacentHTML("beforeend", `<div id="empty">${mode === "pack" ? "Add files or a folder (or drop them here), then Make zip." : "This zip is empty."}</div>`);
+    $("#title").textContent = mode === "pack" ? "New zip" : zipName;
+    $("#info").textContent = rows.length + " file(s) · " + RK.size(rows.reduce((a, r) => a + r.size, 0));
+  }
+  function addFiles(list) {
+    if (list.length === 1 && /\.zip$/i.test(list[0].name) && mode !== "pack") return openZip(list[0]);
+    if (mode !== "pack") setMode("pack");
+    list.forEach(f => { const path = (f.webkitRelativePath || f.name).replace(/^\/+/, ""); if (!pack.some(p => p.path === path)) pack.push({ path, blob: f, date: f.lastModified }); });
+    draw();
+  }
+  async function openZip(f) {
+    try { ents = await readZip(f); zipName = f.name; setMode("open"); RK.toast("Opened " + f.name + ": " + ents.filter(e => !e.dir).length + " file(s)."); }
+    catch (e) { RK.toast("Could not open it: " + e, 5000); }
+  }
+  async function make() {
+    if (!pack.length) return RK.toast("Add some files first.");
+    let name = $("#zname").value.trim() || "files.zip"; if (!/\.zip$/i.test(name)) name += ".zip";
+    $("#info").textContent = "Packing...";
+    try { const z = await makeZip(pack, $("#lvl").value === "store"); const at = await RK.download(name, z); const raw = pack.reduce((a, p) => a + p.blob.size, 0); $("#info").textContent = (at === false ? "Not saved, the shop page can't save .zip files: " : RK.os.on && !at ? "Not saved: " : "Made " + (at || name) + (!at && RK.saveDir() ? " in " + RK.saveDir() : "") + ": ") + RK.size(z.size) + " from " + RK.size(raw) + "."; }
+    catch (e) { RK.toast("Could not make the zip: " + e, 5000); draw(); }
+  }
+  async function takeOut(list) {
+    list = list.filter(e => !e.dir); if (!list.length) return RK.toast("Pick files first.");
+    if (RK.os.on) {
+      const dir = await RK.osBox("dir", { title: "Take out " + list.length + " file(s) into a folder" }); if (!dir) return;
+      let ok = 0, last = "";
+      for (const en of list) {
+        try {
+          const parts = en.name.split("/").filter(p => p && p !== "." && p !== ".."); let at = dir === "/" ? "" : dir;
+          for (const p of parts.slice(0, -1)) { const sub = at + "/" + p.replace(/[\\:*?"<>|]/g, "_"); const r = await RK.os.call("os_list", [sub]); if (RK.os.bad(r)) { const m = await RK.os.call("os_mkdir", [sub]); if (RK.os.bad(m)) throw new Error(m.error); } at = sub; }
+          last = (await RK.os.writeFile(at + "/" + (parts.pop() || "file").replace(/[\\:*?"<>|]/g, "_"), await entryBlob(en))).path; ok++;
+        } catch (e) { RK.toast(String(e.message || e), 5000); }
+      }
+      $("#info").textContent = "Took out " + ok + " of " + list.length + " file(s) into " + dir + (ok === 1 ? " (" + last + ")" : "") + ".";
+      return;
+    }
+    if (list.length > 10 && !await RK.confirm("Take out " + list.length + " files", "Each file is saved to " + (RK.saveDir() || "your downloads") + " one by one. Go on?", "Go on")) return;
+    let ok = 0;
+    for (const en of list) { try { if (await RK.download(en.name.split("/").pop() || "file", await entryBlob(en)) !== false) ok++; await new Promise(r => setTimeout(r, 150)); } catch (e) { RK.toast(String(e), 5000); } }
+    $("#info").textContent = "Took out " + ok + " of " + list.length + " file(s)" + (RK.saveDir() ? " into " + RK.saveDir() : "") + ".";
+  }
+  async function toNew(list) { const items = []; for (const en of list.filter(e => !e.dir)) { try { items.push({ path: en.name, blob: await entryBlob(en), date: en.date.getTime() }); } catch (e) { RK.toast(String(e)); } } pack = items; setMode("pack"); }
+  async function rename(i) { const p = pack[i]; const v = await RK.dialog("Name inside the zip", [{ name: "n", label: "Name", value: p.path }]); if (v && v.n.trim()) { p.path = v.n.trim(); draw(); } }
+  const picked = () => sel.get().map(e => +e.dataset.i);
+  const sel = RK.list($("#list"), ".item", {
+    open: el => mode === "open" ? takeOut([ents[+el.dataset.i]]) : rename(+el.dataset.i),
+    del: els => { if (mode !== "pack") return; const ids = els.map(e => +e.dataset.i); pack = pack.filter((_, i) => !ids.includes(i)); draw(); },
+    rename: el => mode === "pack" && rename(+el.dataset.i),
+    change: s => { if (s.length) $("#info").textContent = s.length + " picked"; },
+    menu: (els, x, y) => { const ids = els.map(e => +e.dataset.i); RK.menu(x, y, mode === "open" ? [
+      { label: "Take out", key: "Enter", act: () => takeOut(ids.map(i => ents[i])) }, { label: "Pack into a new zip", act: () => toNew(ids.map(i => ents[i])) }] : [
+      { label: "Rename inside zip", key: "F2", act: () => rename(ids[0]) }, "-", { label: "Remove from the list", key: "Del", act: () => { pack = pack.filter((_, i) => !ids.includes(i)); draw(); } }]); },
+    blank: (x, y) => RK.menu(x, y, mode === "pack" ? [{ label: "Add files", act: pickFiles }, { label: "Make zip", key: "Ctrl+S", off: !pack.length, act: make }] : [{ label: "Take out all", key: "Ctrl+E", act: () => takeOut(ents) }])
+  });
+  const pickFiles = () => RK.pick("", true).then(l => l.length && addFiles(l));
+  const pickZip = () => RK.pick(".zip,application/zip").then(l => l[0] && openZip(l[0]));
+  $("#addF").onclick = pickFiles; $("#addD").onclick = () => RK.pick("", true, true).then(l => l.length && addFiles(l));
+  $("#openZ").onclick = pickZip; $("#newZ").onclick = () => { pack = []; setMode("pack"); };
+  $("#make").onclick = make; $("#exAll").onclick = () => takeOut(ents); $("#exSel").onclick = () => takeOut(picked().map(i => ents[i])); $("#toNew").onclick = () => toNew(picked().map(i => ents[i]));
+  RK.drop(document.body, l => l.length === 1 && /\.zip$/i.test(l[0].name) ? openZip(l[0]) : addFiles(l));
+  RK.keys({ "ctrl+o": pickZip, "ctrl+n": () => $("#newZ").click(), "ctrl+s": () => mode === "pack" && make(), "ctrl+e": () => mode === "open" && takeOut(ents), "ctrl+shift+a": pickFiles });
+  setMode("pack");
+})();
+</script></body></html>

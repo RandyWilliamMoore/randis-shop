@@ -1,0 +1,12 @@
+{
+ "name": "Calculator",
+ "by": "Randy",
+ "blurb": "A calculator with basic and scientific keys, sums you can type or tap, a memory key and a history you can reuse.",
+ "status": "ok",
+ "real_items": null,
+ "reviews": {
+  "randy": null,
+  "maker": null
+ },
+ "version": 1
+}

@@ -543,6 +543,42 @@ window.ITEMS = [
  },
  {
   "kind": "apps",
+  "slug": "calculator",
+  "name": "Calculator",
+  "by": "Randy",
+  "blurb": "A calculator with basic and scientific keys, sums you can type or tap, a memory key and a history you can reuse.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/calculator",
+  "file": "apps/calculator/item.html",
+  "logo": "apps/calculator/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "calendar",
+  "name": "Calendar",
+  "by": "Randy",
+  "blurb": "A month, week and list calendar: add events with times, places and repeats, find them, and save or load .ics files.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/calendar",
+  "file": "apps/calendar/item.html",
+  "logo": "apps/calendar/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
   "slug": "chip-design-suite",
   "name": "Chip Design Suite",
   "by": "Randy",
@@ -575,6 +611,24 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=apps/circuit-pcb-studio",
   "file": "apps/circuit-pcb-studio/item.html",
   "logo": "apps/circuit-pcb-studio/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "clock",
+  "name": "Clock",
+  "by": "Randy",
+  "blurb": "Clock, alarms, timers and a stopwatch, plus world times. Alarms and timers ring on screen while this is open.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/clock",
+  "file": "apps/clock/item.html",
+  "logo": "apps/clock/logo.svg",
   "video_pic": null
  },
  {
@@ -719,6 +773,24 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=apps/emoji-forge",
   "file": "apps/emoji-forge/item.html",
   "logo": "apps/emoji-forge/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "file-search",
+  "name": "File Search",
+  "by": "Randy",
+  "blurb": "Search a folder for files by name or by the words inside them, and search the Randis programs, with filters for type, size and date.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/file-search",
+  "file": "apps/file-search/item.html",
+  "logo": "apps/file-search/logo.svg",
   "video_pic": null
  },
  {
@@ -1119,6 +1191,24 @@ window.ITEMS = [
  },
  {
   "kind": "apps",
+  "slug": "media-player",
+  "name": "Media Player",
+  "by": "Randy",
+  "blurb": "Play your own music and video files with a playlist, shuffle, repeat, speed and a seek bar.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/media-player",
+  "file": "apps/media-player/item.html",
+  "logo": "apps/media-player/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
   "slug": "miner-design-suite",
   "name": "Miner Design Suite",
   "by": "Randy",
@@ -1259,6 +1349,24 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=apps/pdf-maker",
   "file": "apps/pdf-maker/item.html",
   "logo": "apps/pdf-maker/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "photo-viewer",
+  "name": "Photo Viewer",
+  "by": "Randy",
+  "blurb": "Open your pictures and flip through them: zoom, pinch, rotate, flip, a slideshow and a thumbnail grid. Save a turned copy.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/photo-viewer",
+  "file": "apps/photo-viewer/item.html",
+  "logo": "apps/photo-viewer/logo.svg",
   "video_pic": null
  },
  {
@@ -1533,6 +1641,24 @@ window.ITEMS = [
  },
  {
   "kind": "apps",
+  "slug": "screenshot-tool",
+  "name": "Screenshot Tool",
+  "by": "Randy",
+  "blurb": "Paste or open a picture of your screen, crop it, mark it up with pen, boxes, arrows, text and blur, then save or copy it. The shop page does not allow direct screen capture: take the picture with your system's own key, then paste it here.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/screenshot-tool",
+  "file": "apps/screenshot-tool/item.html",
+  "logo": "apps/screenshot-tool/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
   "slug": "service-member-helper",
   "name": "Service Member Helper",
   "by": "Randy",
@@ -1605,6 +1731,24 @@ window.ITEMS = [
  },
  {
   "kind": "apps",
+  "slug": "sound-recorder",
+  "name": "Sound Recorder",
+  "by": "Randy",
+  "blurb": "Record from your microphone, see the sound as it comes in, trim the start and end, play it back, and save each take as a .wav file. The shop page keeps the microphone off, so recording does not work here; opening, trimming, playing and saving sound files does.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/sound-recorder",
+  "file": "apps/sound-recorder/item.html",
+  "logo": "apps/sound-recorder/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
   "slug": "system-resource-monitor",
   "name": "System Resource Monitor",
   "by": "Randy",
@@ -1637,6 +1781,24 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=apps/tallyglass-analytics",
   "file": "apps/tallyglass-analytics/item.html",
   "logo": "apps/tallyglass-analytics/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "task-manager",
+  "name": "Task Manager",
+  "by": "Randy",
+  "blurb": "See how hard the page is working (memory, frame rate, busy time) and which Randis programs share its window, and end one that is stuck. In the shop each program runs walled off, so it lists only itself.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/task-manager",
+  "file": "apps/task-manager/item.html",
+  "logo": "apps/task-manager/logo.svg",
   "video_pic": null
  },
  {
@@ -1691,6 +1853,24 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=apps/trading-card-studio",
   "file": "apps/trading-card-studio/item.html",
   "logo": "apps/trading-card-studio/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "trash-bin",
+  "name": "Trash Bin",
+  "by": "Randy",
+  "blurb": "A file box with a trash bin: delete puts files in the bin, Restore or Ctrl+Z brings them back, Empty removes them for good.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/trash-bin",
+  "file": "apps/trash-bin/item.html",
+  "logo": "apps/trash-bin/logo.svg",
   "video_pic": null
  },
  {
@@ -1803,6 +1983,24 @@ window.ITEMS = [
  },
  {
   "kind": "apps",
+  "slug": "web-browser",
+  "name": "Web Browser",
+  "by": "Randy",
+  "blurb": "A simple web browser with tabs, back and forward, bookmarks and history. Saved web pages open right inside it. The shop page does not let other sites show inside a program, so here web addresses open in a new tab of your own browser.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/web-browser",
+  "file": "apps/web-browser/item.html",
+  "logo": "apps/web-browser/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
   "slug": "web-ux-studio",
   "name": "Web + UX Studio",
   "by": "Randy",
@@ -1835,6 +2033,24 @@ window.ITEMS = [
   "open_with": "randisuds://open?item=apps/wiki-suite",
   "file": "apps/wiki-suite/item.html",
   "logo": "apps/wiki-suite/logo.svg",
+  "video_pic": null
+ },
+ {
+  "kind": "apps",
+  "slug": "zip-tool",
+  "name": "Zip Tool",
+  "by": "Randy",
+  "blurb": "Open a .zip to see what is inside and take out one file or all of them, or pack files and folders into a new .zip. The shop page does not save .zip files, so a new one can't be kept from here; taking files out works.",
+  "status": "ok",
+  "real_items": null,
+  "reviews": {
+   "randy": null,
+   "maker": null
+  },
+  "version": 1,
+  "open_with": "randisuds://open?item=apps/zip-tool",
+  "file": "apps/zip-tool/item.html",
+  "logo": "apps/zip-tool/logo.svg",
   "video_pic": null
  }
 ];

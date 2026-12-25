@@ -1,0 +1,584 @@
+<!doctype html>
+<!-- Made with Randis UDS by Randy Moore - https://github.com/RandyWilliamMoore/randis-uds - https://ko-fi.com/moorescombinatoricsmatrix -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sound Recorder</title>
+<style>*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e1f24;color:#e8e6e3;font:14px system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#2a2c33;border-bottom:1px solid #3a3d46;flex-wrap:wrap}
+.bar .grow{flex:1}
+button,select,.btn,input[type=text],input[type=search],input[type=number],input[type=date],input[type=time],input[type=datetime-local],textarea{background:#3a3d46;color:#e8e6e3;border:1px solid #50545f;border-radius:5px;padding:5px 10px;font:inherit}
+button,.btn{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:hover,.btn:hover{background:#474b56}
+button:disabled{opacity:.45;cursor:default}
+button.on,.btn.on{background:#3c6fd8;border-color:#5a8af0;color:#fff}
+button.go{background:#2f8f5b;border-color:#45b277;color:#fff}
+button.bad{background:#a53c3c;border-color:#c85a5a;color:#fff}
+input[type=text],input[type=search],textarea{background:#1e1f24}
+.main{flex:1;min-height:0;overflow:auto;position:relative}
+.status{display:flex;gap:16px;padding:3px 10px;background:#2a2c33;border-top:1px solid #3a3d46;color:#a9a6a0;font-size:12px;min-height:22px;align-items:center}
+.status .note{margin-left:auto;text-align:right}
+.muted{color:#a9a6a0}
+.sel{background:#2d4f8f!important;outline:1px solid #5a8af0}
+.item{cursor:default;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rk-menu{position:fixed;z-index:1000;min-width:170px;background:#2a2c33;border:1px solid #50545f;border-radius:6px;padding:4px;box-shadow:0 6px 22px #0009}
+.rk-menu div{padding:7px 12px;border-radius:4px;display:flex;gap:18px;cursor:default;user-select:none}
+.rk-menu div span:last-child{margin-left:auto;color:#a9a6a0;font-size:12px}
+.rk-menu div.hi{background:#3c6fd8;color:#fff}
+.rk-menu div.hi span:last-child{color:#dde}
+.rk-menu div.off{opacity:.45}
+.rk-menu hr{border:0;border-top:1px solid #3a3d46;margin:4px 2px}
+.rk-toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#2a2c33;border:1px solid #5a8af0;border-radius:6px;padding:8px 14px;z-index:1100;max-width:90vw;box-shadow:0 4px 16px #0008}
+.rk-shade{position:fixed;inset:0;background:#0008;z-index:900;display:flex;align-items:center;justify-content:center}
+.rk-dlg{background:#2a2c33;border:1px solid #50545f;border-radius:8px;padding:14px 16px;min-width:280px;max-width:94vw;max-height:90vh;overflow:auto}
+.rk-dlg h3{margin:0 0 10px;font-size:16px}
+.rk-dlg label{display:block;margin:8px 0 3px;color:#c8c5c0;font-size:13px}
+.rk-dlg input,.rk-dlg select,.rk-dlg textarea{width:100%}
+.rk-dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media (max-width:640px),(pointer:coarse){
+ button,select,.btn,input[type=text],input[type=search]{padding:9px 12px;font-size:15px}
+ .rk-menu div{padding:12px 14px;font-size:15px}
+ .bar{gap:5px;padding:6px}
+}
+.rk-osbox{width:min(560px,94vw)}
+.rk-osbar{display:flex;gap:8px;align-items:center;margin-bottom:6px}.rk-osbar .where{color:#c8c5c0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-oslist{height:min(300px,45vh);overflow:auto;border:1px solid #50545f;border-radius:6px;background:#1f2026;outline:none}
+.rk-osrow{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;cursor:default;user-select:none;border-bottom:1px solid #2c2e35}
+.rk-osrow:hover{background:#30333b}.rk-osrow.sel{background:#3c5a96}.rk-osrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-osbox .row{display:flex;gap:8px;margin-top:12px}
+
+.wrap{flex:1;display:flex;min-height:0}
+#rec{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;min-width:0}
+#off{background:#55302b;color:#ffd7c8;padding:6px 12px;font-size:13px;text-align:center}
+#big{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#recB{width:84px;height:84px;border-radius:50%;background:#c83c3c;border:4px solid #ff9a9a;font-size:15px;color:#fff}
+#recB.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #c83c3c44}}
+#clock{font:600 34px Consolas,monospace;min-width:150px;text-align:center}
+#meter{height:10px;background:#14151a;border-radius:5px;overflow:hidden}
+#meter div{height:100%;width:0;background:linear-gradient(90deg,#3cc864,#ffc83c 70%,#ff6e6e)}
+#wave{width:100%;height:150px;background:#14151a;border-radius:6px;touch-action:none;cursor:col-resize;display:block}
+.edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#side{width:250px;border-left:1px solid #3a3d46;display:flex;flex-direction:column;min-height:0}
+#side h4{margin:8px 10px 4px;font-size:13px;color:#a9a6a0}
+#takes{flex:1;overflow:auto;outline:0}
+#takes .item{padding:8px 10px;border-bottom:1px solid #2a2c33;display:flex;gap:8px}
+#takes .item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#takes .item.cur{color:#9cc4ff;font-weight:600}
+@media (max-width:640px){.wrap{flex-direction:column}#side{width:auto;height:30%;border-left:0;border-top:1px solid #3a3d46}#wave{height:110px}}
+</style></head><body>
+<div class="bar"><button id="openf" title="Ctrl+O">Open a sound file</button><span class="grow"></span><select id="src" aria-label="Microphone"></select></div>
+<div id="off" hidden>This page keeps the microphone off, so recording does not work here. You can still open, trim, play and save sound files.</div>
+<div class="wrap">
+<div id="rec">
+<div id="big"><button id="recB" title="R or Space">Record</button><div><div id="clock">0:00.0</div><div class="row" style="display:flex;gap:6px;justify-content:center"><button id="pauseB" disabled title="P">Pause</button><button id="stopB" disabled title="S">Stop</button></div></div></div>
+<div id="meter"><div></div></div>
+<canvas id="wave" width="900" height="150"></canvas>
+<div class="edit"><button id="playB" title="Enter">Play</button><button id="selAll" title="Ctrl+A">Whole take</button><button id="trim" title="Ctrl+T">Keep picked part</button><span class="grow"></span><span id="selInfo" class="muted"></span><button class="go" id="saveB" title="Ctrl+S">Save .wav</button></div>
+</div>
+<div id="side"><h4>Takes</h4><div id="takes" tabindex="0"></div></div>
+</div>
+<div class="status"><span id="info">Drag across the picture of the sound to pick a part.</span><span class="note">Recordings stay on your device.</span></div>
+<script>(function () {
+  const RK = window.RK = {};
+  RK.HOST = window.parent !== window;
+  RK.$ = (s, r) => (r || document).querySelector(s);
+  RK.$$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  RK.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  RK.size = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
+  RK.pad = n => String(n).padStart(2, "0");
+  RK.typing = e => { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); };
+
+  if (RK.HOST) addEventListener("message", e => { if (e.source === parent && e.data && e.data.uds === "store-none") RK.shop = true; });
+  RK.store = function (key, onLoad) {
+    RK.stored = true;
+    let mode = "none", done = false;
+    const finish = d => { if (done) return; done = true; setTimeout(() => onLoad(d == null ? null : d, mode)); };
+    const local = () => { try { const t = localStorage.getItem("randis-" + key); localStorage.setItem("randis-probe", "1"); mode = "local"; finish(t ? JSON.parse(t) : null); } catch (e) { mode = "none"; finish(null); } };
+    if (RK.HOST) {
+      addEventListener("message", e => {
+        const d = e.data; if (!d || typeof d.uds !== "string" || e.source !== parent) return;
+        if (d.uds === "store") { mode = "host"; finish(d.data && d.data.v === 1 ? d.data.s : null); }
+        else if (d.uds === "store-none") { mode = "none"; finish(null); }
+      });
+      parent.postMessage({ uds: "store-get" }, "*");
+      setTimeout(() => { if (!done) local(); }, 1500);
+    } else local();
+    let t = 0;
+    return function save(data, now) {
+      clearTimeout(t);
+      const go = () => {
+        if (mode === "host") parent.postMessage({ uds: "store-set", data: { v: 1, s: data } }, "*");
+        else if (mode === "local") try { localStorage.setItem("randis-" + key, JSON.stringify(data)); } catch (e) { RK.toast("Could not keep that: this browser's storage is full."); }
+      };
+      if (now) go(); else t = setTimeout(go, 400);
+      return mode;
+    };
+  };
+  RK.keptNote = mode => mode === "none" ? "Nothing is kept here: it resets when you close it." : "Kept on this device.";
+
+  let toastT = 0;
+  RK.toast = (msg, ms) => {
+    let t = RK.$(".rk-toast");
+    if (!t) { t = document.createElement("div"); t.className = "rk-toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    t.textContent = msg; t.style.display = "block";
+    clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = "none"; }, ms || 2600);
+  };
+
+  let menuEl = null, menuKeys = null;
+  RK.closeMenu = () => { if (menuEl) { menuEl.remove(); menuEl = null; removeEventListener("keydown", menuKeys, true); } };
+  RK.menu = (x, y, items) => {
+    RK.closeMenu();
+    const m = menuEl = document.createElement("div");
+    m.className = "rk-menu"; m.setAttribute("role", "menu");
+    const rows = [];
+    items.filter(Boolean).forEach(it => {
+      if (it === "-") { m.append(document.createElement("hr")); return; }
+      const d = document.createElement("div");
+      d.setAttribute("role", "menuitem");
+      d.innerHTML = "<span>" + RK.esc(it.label) + "</span><span>" + RK.esc(it.key || "") + "</span>";
+      if (it.off) d.className = "off";
+      else { rows.push(d); d.onpointerup = ev => { ev.stopPropagation(); RK.closeMenu(); it.act(); }; d.onpointerenter = () => hi(rows.indexOf(d)); }
+      m.append(d);
+    });
+    let cur = -1;
+    const hi = i => { rows.forEach(r => r.classList.remove("hi")); cur = i; if (rows[i]) rows[i].classList.add("hi"); };
+    document.body.append(m);
+    const w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(2, Math.min(x, innerWidth - w - 2)) + "px";
+    m.style.top = Math.max(2, Math.min(y, innerHeight - h - 2)) + "px";
+    menuKeys = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); RK.closeMenu(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); hi((cur + 1) % rows.length); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); hi((cur - 1 + rows.length) % rows.length); }
+      else if (e.key === "Enter" && rows[cur]) { e.preventDefault(); e.stopPropagation(); rows[cur].onpointerup(e); }
+    };
+    addEventListener("keydown", menuKeys, true);
+    setTimeout(() => hi(-1));
+  };
+  addEventListener("pointerdown", e => { if (menuEl && !menuEl.contains(e.target)) RK.closeMenu(); }, true);
+  addEventListener("blur", () => RK.closeMenu());
+
+  RK.press = (root, sel, h) => {
+    let last = { t: 0, x: 0, y: 0, el: null }, lp = 0, lpFired = false, sx = 0, sy = 0, touchDbl = -1e9, lastPt = "mouse";
+    const find = e => sel ? e.target.closest(sel) : root;
+    root.addEventListener("pointerdown", e => {
+      const el = find(e); if (!el || !root.contains(el)) return;
+      lpFired = false; sx = e.clientX; sy = e.clientY; lastPt = e.pointerType;
+      if (e.pointerType !== "mouse" && h.menu) {
+        clearTimeout(lp);
+        lp = setTimeout(() => { lpFired = true; last.t = 0; h.menu(el, sx, sy, e); }, 550);
+      }
+    });
+    root.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearTimeout(lp); });
+    root.addEventListener("pointerup", () => clearTimeout(lp));
+    root.addEventListener("pointercancel", () => clearTimeout(lp));
+    root.addEventListener("click", e => {
+      const el = find(e); if (!el || !root.contains(el)) return;
+      if (lpFired) { lpFired = false; e.preventDefault(); return; }
+      const touch = e.pointerType ? e.pointerType !== "mouse" : (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+      if (h.click) h.click(el, e);
+      if (touch && h.dbl) {
+        const now = e.timeStamp || performance.now();
+        if (last.el === el && now - last.t < 450 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) { last.t = 0; touchDbl = performance.now(); h.dbl(el, e); }
+        else last = { t: now, x: e.clientX, y: e.clientY, el };
+      }
+    });
+    root.addEventListener("dblclick", e => {
+      const el = find(e); if (!el || !root.contains(el) || !h.dbl) return;
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+      if (lastPt !== "mouse" || performance.now() - touchDbl < 800) return;
+      h.dbl(el, e);
+    });
+    root.addEventListener("contextmenu", e => {
+      const el = find(e); if (!el || !root.contains(el) || !h.menu) return;
+      e.preventDefault();
+      if (lpFired) return;
+      clearTimeout(lp); h.menu(el, e.clientX, e.clientY, e);
+    });
+  };
+
+  RK.list = (root, sel, h) => {
+    const items = () => RK.$$(sel, root);
+    let anchor = null;
+    const api = {
+      get: () => items().filter(x => x.classList.contains("sel")),
+      clear: () => items().forEach(x => x.classList.remove("sel")),
+      pick: (el, e) => {
+        const all = items();
+        if (e && e.shiftKey && anchor && all.includes(anchor)) {
+          const a = all.indexOf(anchor), b = all.indexOf(el);
+          if (!(e.ctrlKey || e.metaKey)) api.clear();
+          all.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => x.classList.add("sel"));
+        } else if (e && (e.ctrlKey || e.metaKey)) { el.classList.toggle("sel"); anchor = el; }
+        else { api.clear(); el.classList.add("sel"); anchor = el; }
+        el.scrollIntoView({ block: "nearest" });
+        if (h.change) h.change(api.get());
+      },
+      all: () => { items().forEach(x => x.classList.add("sel")); if (h.change) h.change(api.get()); }
+    };
+    root.tabIndex = root.tabIndex >= 0 ? root.tabIndex : 0;
+    RK.press(root, sel, {
+      click: (el, e) => api.pick(el, e),
+      dbl: el => { api.clear(); el.classList.add("sel"); anchor = el; if (h.open) h.open(el); },
+      menu: (el, x, y) => { if (!el.classList.contains("sel")) api.pick(el); if (h.menu) h.menu(api.get(), x, y); }
+    });
+    root.addEventListener("pointerdown", e => { if (!e.target.closest(sel) && e.target === root) { api.clear(); if (h.change) h.change([]); } });
+    root.addEventListener("contextmenu", e => { if (!e.target.closest(sel) && h.blank) { e.preventDefault(); h.blank(e.clientX, e.clientY); } });
+    root.addEventListener("keydown", e => {
+      if (RK.typing(e)) return;
+      const all = items(); if (!all.length) return;
+      const cur = api.get(), i = cur.length ? all.indexOf(cur[cur.length - 1]) : -1;
+      const cols = h.cols ? h.cols() : 1;
+      const mv = d => { e.preventDefault(); api.pick(all[Math.max(0, Math.min(all.length - 1, i < 0 ? 0 : i + d))], e.shiftKey ? e : null); };
+      if (e.key === "ArrowDown") mv(cols);
+      else if (e.key === "ArrowUp") mv(-cols);
+      else if (e.key === "ArrowRight" && cols > 1) mv(1);
+      else if (e.key === "ArrowLeft" && cols > 1) mv(-1);
+      else if (e.key === "Home") { e.preventDefault(); api.pick(all[0]); }
+      else if (e.key === "End") { e.preventDefault(); api.pick(all[all.length - 1]); }
+      else if (e.key === "Enter" && cur.length && h.open) { e.preventDefault(); h.open(cur[0]); }
+      else if (e.key === "Delete" && cur.length && h.del) { e.preventDefault(); h.del(cur, e.shiftKey); }
+      else if (e.key === "F2" && cur.length && h.rename) { e.preventDefault(); h.rename(cur[0]); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); api.all(); }
+      else if (e.key === "Escape") { api.clear(); if (h.change) h.change([]); }
+    });
+    return api;
+  };
+
+  RK.keys = map => addEventListener("keydown", e => {
+    if (RK.$(".rk-shade") || menuEl || e.defaultPrevented) return;
+    const k = (e.ctrlKey || e.metaKey ? "ctrl+" : "") + (e.altKey ? "alt+" : "") + (e.shiftKey && (e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey) ? "shift+" : "") + (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    const f = map[k]; if (!f) return;
+    if ((k === " " || k === "Enter") && e.target && e.target.tagName === "BUTTON") return;
+    if (RK.typing(e) && !/^ctrl\+|^F\d|^Escape$/.test(k)) return;
+    if (f(e) !== false) e.preventDefault();
+  });
+
+  const inShop = async () => {
+    if (!RK.HOST) return false;
+    if (RK.shop === undefined && !RK.stored) { parent.postMessage({ uds: "store-get" }, "*"); for (let i = 0; i < 14 && !RK.shop; i++) await new Promise(r => setTimeout(r, 50)); }
+    return !!RK.shop;
+  };
+  const askShop = (name, blob) => new Promise(res => {
+    const hear = e => { if (e.source === parent && e.data && e.data.uds === "exported") end(e.data); };
+    const end = d => { clearTimeout(late); removeEventListener("message", hear); res(d); };
+    const late = setTimeout(() => end({ ok: false }), 20000);
+    addEventListener("message", hear);
+    parent.postMessage({ uds: "export-file", name, data: blob }, "*");
+  });
+  let saves = Promise.resolve();
+  const shopSave = (name, blob) => saves = saves.then(async () => {
+    let r = await askShop(name, blob);
+    if (!r.ok) { await new Promise(q => setTimeout(q, 1600)); r = await askShop(name, blob); }
+    if (!r.ok) RK.toast("Not saved: the shop page can't save " + ((/\.[a-z0-9]{1,5}$/i.exec(name) || ["this kind of"])[0]) + " files.", 6000);
+    return r.ok ? undefined : false;
+  });
+  RK.download = async (name, blob) => {
+    if (await inShop()) return shopSave(name, blob);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  };
+  RK.pick = (accept, multiple, folder) => new Promise(res => {
+    const i = document.createElement("input");
+    i.type = "file"; if (accept) i.accept = accept; i.multiple = !!multiple; if (folder) i.webkitdirectory = true;
+    i.style.display = "none"; document.body.append(i);
+    i.onchange = () => { res([...i.files]); i.remove(); };
+    i.click();
+  });
+  RK.drop = (el, cb) => {
+    el.addEventListener("dragover", e => { e.preventDefault(); });
+    el.addEventListener("drop", e => { e.preventDefault(); const f = [...(e.dataTransfer.files || [])]; if (f.length) cb(f); });
+  };
+
+  RK.dialog = (title, fields, ok) => new Promise(res => {
+    const sh = document.createElement("div"); sh.className = "rk-shade";
+    const d = document.createElement("form"); d.className = "rk-dlg"; d.setAttribute("role", "dialog");
+    d.innerHTML = "<h3>" + RK.esc(title) + "</h3>";
+    const ins = {};
+    (fields || []).forEach(f => {
+      if (f.text) { const p = document.createElement("p"); p.textContent = f.text; p.style.margin = "4px 0"; d.append(p); return; }
+      const l = document.createElement("label"); l.textContent = f.label; d.append(l);
+      let i;
+      if (f.options) { i = document.createElement("select"); f.options.forEach(o => { const op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; i.append(op); }); }
+      else if (f.type === "area") { i = document.createElement("textarea"); i.rows = 3; }
+      else { i = document.createElement("input"); i.type = f.type || "text"; }
+      if (f.value != null) i.value = f.value;
+      i.name = f.name; ins[f.name] = i; d.append(i);
+    });
+    const row = document.createElement("div"); row.className = "row";
+    const no = document.createElement("button"); no.type = "button"; no.textContent = "Cancel";
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "go"; yes.textContent = ok || "OK";
+    row.append(no, yes); d.append(row); sh.append(d); document.body.append(sh);
+    const end = v => { sh.remove(); removeEventListener("keydown", esc, true); res(v); };
+    const esc = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(null); } };
+    addEventListener("keydown", esc, true);
+    no.onclick = () => end(null);
+    sh.addEventListener("pointerdown", e => { if (e.target === sh) end(null); });
+    const take = () => { const v = {}; for (const k in ins) v[k] = ins[k].value; end(v); };
+    d.onsubmit = e => { e.preventDefault(); take(); };
+    yes.onclick = take;
+    d.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.tagName !== "TEXTAREA" && e.target !== no) { e.preventDefault(); take(); } });
+    const first = Object.values(ins)[0]; (first || yes).focus(); if (first && first.select) first.select();
+  });
+  RK.confirm = (title, text, ok) => RK.dialog(title, [{ text }], ok).then(v => v !== null);
+
+  RK.zoom = (el, h) => {
+    const pts = new Map(); let d0 = 0;
+    el.addEventListener("pointerdown", e => { pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } });
+    el.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+      if (pts.size === 2 && d0) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); h.pinch(d / d0, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); d0 = d; }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0; };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    RK.zoom.count = () => pts.size;
+    el.addEventListener("wheel", e => { if (h.wheel) { e.preventDefault(); h.wheel(e); } }, { passive: false });
+    return () => pts.size;
+  };
+  RK.os = (function () {
+    const wait = new Map();
+    let seq = 0;
+    addEventListener("message", e => { const d = e.data; if (d && d.rwv === "ret" && wait.has(d.cid)) { const w = wait.get(d.cid); wait.delete(d.cid); clearTimeout(w.t); w.res(d.result); } });
+    const call = (method, args, ms) => new Promise(res => {
+      if (!RK.HOST) return res({ error: "not in Randis OS" });
+      const cid = "rk" + (++seq), t = setTimeout(() => { wait.delete(cid); res({ error: "Randis OS did not answer" }); }, ms || 15000);
+      wait.set(cid, { res, t });
+      try { parent.postMessage({ rwv: "call", cid, method, args: args || [] }, "*"); } catch (e) { clearTimeout(t); wait.delete(cid); res({ error: String(e) }); }
+    });
+    const bad = r => !r || (typeof r === "object" && !Array.isArray(r) && r.error);
+    const toBlob = r => { const b = atob(r.b64 || ""), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u]); };
+    let probe = null;
+    const o = { call, bad, toBlob, on: false };
+    o.ready = () => probe || (probe = call("os_list", ["/trash"], 4000).then(r => (o.on = Array.isArray(r))));
+    const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", avif: "image/avif", ico: "image/x-icon",
+      mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", oga: "audio/ogg", flac: "audio/flac", m4a: "audio/mp4", aac: "audio/aac", opus: "audio/ogg",
+      mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", mkv: "video/x-matroska", ogv: "video/ogg", webm: "video/webm", zip: "application/zip", txt: "text/plain" };
+    o.mime = name => MIME[(name.match(/\.([^./]+)$/) || [])[1]?.toLowerCase()] || "";
+    o.readFile = async (path, rel) => {
+      const parts = []; let off = 0, total = 1, name = path.split("/").pop();
+      while (off < total) {
+        const r = await call("os_read", [path, off, 3145728], 60000);
+        if (bad(r)) throw new Error(r ? r.error : "could not read " + path);
+        total = r.total; if (total > 67108864) throw new Error(name + " is too big to open here (64 MB at most)");
+        parts.push(toBlob(r)); off += r.size; if (!r.size) break;
+      }
+      const f = new File(parts, name, { type: o.mime(name), lastModified: Date.now() });
+      f.osPath = path; if (rel) Object.defineProperty(f, "webkitRelativePath", { value: rel });
+      return f;
+    };
+    const b64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).replace(/^[^,]*,/, "")); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); });
+    o.writeFile = async (path, blob, how) => {
+      let r = null;
+      for (let off = 0; off === 0 || off < blob.size; off += 2097152) {
+        const w = await call("os_write", [r ? r.path : path, await b64(blob.slice(off, off + 2097152)), r ? "add" : (how || "new")], 60000);
+        if (bad(w)) { if (r) await call("os_trash", [r.path]); throw new Error(w ? w.error : "could not save"); }
+        r = w;
+      }
+      return r;
+    };
+    return o;
+  })();
+  let osDir = "/home";
+  RK.osBox = (mode, opt) => new Promise(res => {
+    opt = opt || {};
+    const acc = (opt.accept || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    const fits = n => !acc.length || acc.some(a => a[0] === "." ? n.toLowerCase().endsWith(a) : a.endsWith("/*") ? RK.os.mime(n).startsWith(a.slice(0, -1)) : RK.os.mime(n) === a);
+    const sh = document.createElement("div"); sh.className = "rk-shade";
+    const d = document.createElement("div"); d.className = "rk-dlg rk-osbox"; d.setAttribute("role", "dialog");
+    const title = mode === "save" ? "Save on the Randis OS disk" : mode === "dir" ? (opt.title || "Pick a folder on the Randis OS disk") : mode === "folder" ? "Open a folder from the Randis OS disk" : "Open from the Randis OS disk";
+    d.innerHTML = `<h3>${RK.esc(title)}</h3><div class="rk-osbar"><button type="button" class="up" title="Backspace">⬑ Up</button><span class="where"></span></div><div class="rk-oslist" tabindex="0"></div>` +
+      (mode === "save" ? '<label>File name</label><input class="nm" type="text">' : "") +
+      '<div class="row"><button type="button" class="pc">This computer…</button><span style="flex:1"></span><button type="button" class="no">Cancel</button><button type="button" class="go yes"></button></div>';
+    const L = d.querySelector(".rk-oslist"), yes = d.querySelector(".yes"), nm = d.querySelector(".nm");
+    yes.textContent = mode === "save" ? "Save" : mode === "open" ? "Open" : mode === "folder" ? "Open this folder" : "Use this folder";
+    if (nm) nm.value = opt.name || "file";
+    if (mode !== "save" && mode !== "open" && mode !== "folder") d.querySelector(".pc").remove();
+    sh.append(d); document.body.append(sh);
+    let rows = [], picked = new Set(), busy = false, ask = 0;
+    const end = v => { sh.remove(); removeEventListener("keydown", keys, true); res(v); };
+    const go = async dir => {
+      const me = ++ask, r = await RK.os.call("os_list", [dir]);
+      if (me !== ask) return;
+      if (RK.os.bad(r)) { if (dir !== "/") return go("/"); L.textContent = r ? r.error : "The disk did not answer."; return; }
+      osDir = dir; picked.clear();
+      d.querySelector(".where").textContent = dir;
+      rows = r.filter(e => e.dir || (mode !== "dir" && mode !== "folder" && (mode === "save" || fits(e.name)))).sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+      L.innerHTML = rows.length ? "" : '<div class="muted" style="padding:8px">Nothing here.</div>';
+      rows.forEach((e, i) => { const el = document.createElement("div"); el.className = "rk-osrow" + (e.dir ? " dir" : ""); el.dataset.i = i; el.innerHTML = `<span>${e.dir ? "📁" : "📄"} ${RK.esc(e.name)}</span><span class="muted">${e.dir ? "" : RK.size(e.size)}</span>`; L.append(el); });
+    };
+    const up = () => { if (osDir !== "/") go(osDir.replace(/\/[^/]+$/, "") || "/"); };
+    const mark = () => L.querySelectorAll(".rk-osrow").forEach(el => el.classList.toggle("sel", picked.has(+el.dataset.i)));
+    const done = async () => {
+      if (busy) return;
+      if (mode === "save") { const n = nm.value.trim().replace(/[\\/:*?"<>|]/g, "_"); if (!n) return nm.focus(); return end((osDir === "/" ? "" : osDir) + "/" + n); }
+      if (mode === "dir") return end(osDir);
+      let files = [];
+      busy = true; yes.textContent = "Opening…";
+      try {
+        if (mode === "folder") {
+          const base = osDir.split("/").pop() || "disk", walk = async (dir, rel, depth) => {
+            const r = await RK.os.call("os_list", [dir]); if (RK.os.bad(r)) return;
+            for (const e of r) { if (files.length >= 500) return; if (e.dir) { if (depth < 4) await walk(e.path, rel + "/" + e.name, depth + 1); } else if (fits(e.name)) files.push(await RK.os.readFile(e.path, rel + "/" + e.name)); }
+          };
+          await walk(osDir, base, 0);
+        } else for (const i of [...picked].sort((a, b) => a - b)) if (!rows[i].dir) files.push(await RK.os.readFile(rows[i].path));
+      } catch (e) { busy = false; yes.textContent = "Open"; return RK.toast(String(e.message || e), 5000); }
+      end(files);
+    };
+    L.addEventListener("click", e => {
+      const el = e.target.closest(".rk-osrow"); if (!el) return; const r = rows[+el.dataset.i];
+      if (r.dir) return go(r.path);
+      if (mode === "save") { nm.value = r.name; return; }
+      if (!opt.multiple || !(e.ctrlKey || e.metaKey || e.shiftKey)) picked.clear();
+      picked.has(+el.dataset.i) ? picked.delete(+el.dataset.i) : picked.add(+el.dataset.i); mark();
+    });
+    L.addEventListener("dblclick", e => { const el = e.target.closest(".rk-osrow"); if (el && !rows[+el.dataset.i].dir && mode === "open") { picked = new Set([+el.dataset.i]); done(); } });
+    const keys = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(null); }
+      else if (e.key === "Enter" && e.target !== d.querySelector(".no") && e.target !== pc) { e.preventDefault(); e.stopPropagation(); done(); }
+      else if (e.key === "Backspace" && !RK.typing(e)) { e.preventDefault(); e.stopPropagation(); up(); }
+    };
+    addEventListener("keydown", keys, true);
+    d.querySelector(".up").onclick = up;
+    d.querySelector(".no").onclick = () => end(null);
+    const pc = d.querySelector(".pc"); if (pc) pc.onclick = () => end("pc");
+    yes.onclick = done;
+    sh.addEventListener("pointerdown", e => { if (e.target === sh) end(null); });
+    go(opt.dir || osDir);
+    (nm || L).focus(); if (nm) nm.setSelectionRange(0, nm.value.replace(/\.[^.]*$/, "").length || nm.value.length);
+  });
+  RK.osSave = async (name, blob) => {
+    const p = await RK.osBox("save", { name });
+    if (p === "pc") { webDownload(name, blob); return null; }
+    if (!p) return null;
+    try { const r = await RK.os.writeFile(p, blob); RK.toast("Saved " + r.path); return r.path; }
+    catch (e) { RK.toast("Could not save: " + (e.message || e), 5000); return null; }
+  };
+  const webPick = RK.pick, webDownload = RK.download;
+  RK.pick = (accept, multiple, folder) => !RK.os.on ? webPick(accept, multiple, folder) :
+    RK.osBox(folder ? "folder" : "open", { accept, multiple }).then(v => v === "pc" ? webPick(accept, multiple, folder) : v || []);
+  RK.download = (name, blob) => RK.os.on ? RK.osSave(name, blob) : webDownload(name, blob);
+  if (RK.HOST) RK.os.ready();
+  RK.task = { id: Math.random().toString(36).slice(2, 10), t0: Date.now(), busy: [] };
+  try {
+    new PerformanceObserver(l => l.getEntries().forEach(e => RK.task.busy.push([e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] });
+  } catch (e) {}
+  RK.task.load = () => { const now = performance.now(); RK.task.busy = RK.task.busy.filter(b => b[0] > now - 5000); return Math.min(100, Math.round(RK.task.busy.reduce((a, b) => a + b[1], 0) / 50)); };
+  RK.task.info = () => ({ a: "me", id: RK.task.id, name: document.title, t0: RK.task.t0, heap: performance.memory ? performance.memory.usedJSHeapSize : null, busy: RK.task.load(), self: !!RK.task.self });
+  RK.task.end = () => {
+    try { RK.task.bc.postMessage({ a: "bye", id: RK.task.id }); RK.task.bc.close(); } catch (e) {}
+    const top = setTimeout(() => {}, 0);
+    for (let i = 0; i <= top; i++) { clearTimeout(i); clearInterval(i); }
+    document.body.innerHTML = '<div style="margin:auto;text-align:center;padding:30px;color:#a9a6a0">Task Manager ended this program.<br><br><button onclick="location.reload()">Start it again</button></div>';
+  };
+  try {
+    RK.task.bc = new BroadcastChannel("randis-tasks");
+    RK.task.bc.onmessage = m => { const d = m.data || {}; if (d.q === "who") RK.task.bc.postMessage(RK.task.info()); else if (d.q === "end" && d.id === RK.task.id && !RK.task.self) RK.task.end(); };
+    addEventListener("pagehide", () => { try { RK.task.bc.postMessage({ a: "bye", id: RK.task.id }); } catch (e) {} });
+  } catch (e) {}
+})();
+
+(function () {
+  const SOUND = true;
+  const $ = RK.$, cv = $("#wave"), g = cv.getContext("2d");
+  let ac = null, takes = [], cur = null, mr = null, stream = null, an = null, t0 = 0, acc = 0, paused = false, a = 0, b = 1, player = null, n = 0;
+  const AC = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
+  const md = navigator.mediaDevices, fp = document.featurePolicy, own = !(md && md.getUserMedia) || /\[native code\]/.test(Function.prototype.toString.call(md.getUserMedia));
+  const walled = () => !(md && md.getUserMedia) || !!(own && fp && fp.allowsFeature && !fp.allowsFeature("microphone"));
+  $("#off").hidden = !walled(); $("#src").hidden = walled();
+  if (!SOUND) { $("#recB").disabled = true; $("#playB").disabled = true; $("#src").hidden = true; }
+  const fmt = s => Math.floor(s / 60) + ":" + RK.pad(Math.floor(s % 60)) + "." + Math.floor(s * 10 % 10);
+  async function devices() {
+    if (!SOUND || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const d = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === "audioinput");
+    $("#src").innerHTML = d.map((x, i) => `<option value="${RK.esc(x.deviceId)}">${RK.esc(x.label || "Microphone " + (i + 1))}</option>`).join("") || "<option>Default microphone</option>";
+  }
+  async function start() {
+    if (!SOUND) return RK.toast("The microphone is off in this version.");
+    if (mr) return paused ? pause() : stop();
+    if (walled()) return RK.toast("This page keeps the microphone off, so recording does not work here.", 5000);
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: $("#src").value ? { deviceId: $("#src").value } : true }); }
+    catch (e) { return RK.toast(e && e.name === "NotAllowedError" ? "The microphone was not allowed. To record, allow the microphone for this page in your browser, then press Record again." : "No microphone found.", 4000); }
+    devices();
+    const src = AC().createMediaStreamSource(stream); an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const chunks = []; mr = new MediaRecorder(stream); mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(chunks, { type: mr.mimeType }); mr = null; an = null; ui(); await addBlob(blob, "Take " + (++n)); };
+    mr.start(250); t0 = performance.now(); acc = 0; paused = false; ui(); live();
+  }
+  function pause() { if (!mr) return; if (paused) { mr.resume(); t0 = performance.now(); paused = false; } else { mr.pause(); acc += performance.now() - t0; paused = true; } ui(); }
+  function stop() { if (mr) mr.stop(); }
+  function ui() { $("#recB").classList.toggle("on", !!mr && !paused); $("#recB").textContent = mr ? (paused ? "Go on" : "Stop") : "Record"; $("#pauseB").disabled = !mr; $("#stopB").disabled = !mr; $("#pauseB").textContent = paused ? "Go on" : "Pause"; }
+  function live() {
+    if (!an) { $("#meter div").style.width = "0"; return; }
+    const d = new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x - 128)); $("#meter div").style.width = Math.min(100, pk / 1.28) + "%";
+    $("#clock").textContent = fmt((acc + (paused ? 0 : performance.now() - t0)) / 1000);
+    g.fillStyle = "#14151a"; g.fillRect(0, 0, cv.width, cv.height); g.strokeStyle = "#ff6e6e"; g.beginPath(); d.forEach((x, i) => { const px = i / d.length * cv.width, py = x / 255 * cv.height; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+    requestAnimationFrame(live);
+  }
+  async function addBlob(blob, name) {
+    try { const buf = await AC().decodeAudioData(await blob.arrayBuffer()); const t = { name, buf, id: Date.now() + Math.random() }; takes.push(t); pick(t); drawTakes(); }
+    catch (e) { RK.toast("Could not read that sound file."); }
+  }
+  function pick(t) { cur = t; a = 0; b = 1; draw(); drawTakes(); $("#clock").textContent = t ? fmt(t.buf.duration) : "0:00.0"; }
+  function draw() {
+    g.fillStyle = "#14151a"; g.fillRect(0, 0, cv.width, cv.height);
+    if (!cur) { g.fillStyle = "#6b6e76"; g.font = "16px system-ui"; g.fillText("Record or open a sound to see it here.", 20, 80); return; }
+    const d = cur.buf.getChannelData(0), W = cv.width, H = cv.height, step = Math.max(1, Math.floor(d.length / W));
+    g.fillStyle = "#2d4f8f55"; g.fillRect(a * W, 0, (b - a) * W, H);
+    g.fillStyle = "#9cc4ff";
+    for (let x = 0; x < W; x++) { let lo = 1, hi = -1; for (let i = x * step, e = Math.min(d.length, i + step); i < e; i++) { const v = d[i]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi < lo) continue; g.fillRect(x, (1 - hi) * H / 2, 1, Math.max(1, (hi - lo) * H / 2)); }
+    g.fillStyle = "#ffc83c"; g.fillRect(a * W - 1, 0, 3, H); g.fillRect(b * W - 2, 0, 3, H);
+    $("#selInfo").textContent = fmt(a * cur.buf.duration) + " - " + fmt(b * cur.buf.duration) + " picked";
+  }
+  let dragS = null;
+  const fx = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  cv.addEventListener("pointerdown", e => { if (!cur || e.button === 2) return; cv.setPointerCapture(e.pointerId); const x = fx(e); dragS = Math.abs(x - a) < .02 ? { edge: "a" } : Math.abs(x - b) < .02 ? { edge: "b" } : { from: x }; });
+  cv.addEventListener("pointermove", e => { if (!dragS) return; const x = fx(e); if (dragS.edge === "a") a = Math.min(x, b - .001); else if (dragS.edge === "b") b = Math.max(x, a + .001); else { a = Math.min(dragS.from, x); b = Math.max(dragS.from, x); } draw(); });
+  cv.addEventListener("pointerup", () => { if (dragS && b - a < .002) { a = 0; b = 1; draw(); } dragS = null; });
+  cv.addEventListener("contextmenu", e => { e.preventDefault(); if (cur) RK.menu(e.clientX, e.clientY, [{ label: "Keep picked part", key: "Ctrl+T", act: trim }, { label: "Whole take", key: "Ctrl+A", act: () => { a = 0; b = 1; draw(); } }, { label: "Save .wav", key: "Ctrl+S", act: saveWav }]); });
+  function part(t, s, e) {
+    const sr = t.buf.sampleRate, i0 = Math.floor(s * t.buf.length), i1 = Math.max(i0 + 1, Math.floor(e * t.buf.length));
+    const out = new AudioBuffer({ length: i1 - i0, numberOfChannels: t.buf.numberOfChannels, sampleRate: sr });
+    for (let c = 0; c < t.buf.numberOfChannels; c++) out.copyToChannel(t.buf.getChannelData(c).subarray(i0, i1), c);
+    return out;
+  }
+  function trim() { if (!cur || (a === 0 && b === 1)) return RK.toast("Drag across the sound to pick a part first."); cur.buf = part(cur, a, b); a = 0; b = 1; pick(cur); RK.toast("Kept the picked part."); }
+  function wav(buf) {
+    const ch = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate, dv = new DataView(new ArrayBuffer(44 + len * ch * 2));
+    const w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); dv.setUint32(4, 36 + len * ch * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, len * ch * 2, true);
+    const chans = [...Array(ch)].map((_, c) => buf.getChannelData(c)); let o = 44;
+    for (let i = 0; i < len; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, chans[c][i])); dv.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7FFF, true); o += 2; }
+    return new Blob([dv.buffer], { type: "audio/wav" });
+  }
+  function saveWav() { if (!cur) return RK.toast("Nothing to save yet."); const buf = a === 0 && b === 1 ? cur.buf : part(cur, a, b); RK.download(cur.name.replace(/[^\w\- ]+/g, "") + ".wav", wav(buf)); }
+  function play(t) {
+    if (!SOUND) return RK.toast("Speakers are off in this version.");
+    t = t || cur; if (!t) return;
+    if (player) { player.stop(); player = null; $("#playB").textContent = "Play"; return; }
+    const s = AC().createBufferSource(); s.buffer = t.buf; s.connect(ac.destination); const st = t === cur ? a * t.buf.duration : 0, du = t === cur ? (b - a) * t.buf.duration : t.buf.duration;
+    s.start(0, st, du); player = s; $("#playB").textContent = "Stop"; s.onended = () => { if (player === s) { player = null; $("#playB").textContent = "Play"; } };
+  }
+  function drawTakes() {
+    const L = $("#takes"); L.innerHTML = "";
+    takes.forEach((t, i) => { const d = document.createElement("div"); d.className = "item" + (t === cur ? " cur" : ""); d.dataset.i = i; d.innerHTML = `<span class="n"></span><span class="muted">${fmt(t.buf.duration)}</span>`; d.querySelector(".n").textContent = t.name; L.append(d); });
+    if (!takes.length) L.innerHTML = '<p class="muted" style="padding:10px">No takes yet.</p>';
+  }
+  async function rename(t) { const v = await RK.dialog("Rename", [{ name: "n", label: "Name", value: t.name }]); if (v && v.n.trim()) { t.name = v.n.trim(); drawTakes(); } }
+  const del = els => { const gone = els.map(e => takes[+e.dataset.i]); takes = takes.filter(t => !gone.includes(t)); if (gone.includes(cur)) pick(takes[0] || null); drawTakes(); };
+  RK.list($("#takes"), ".item", {
+    open: el => pick(takes[+el.dataset.i]), del, rename: el => rename(takes[+el.dataset.i]),
+    menu: (els, x, y) => { const t = takes[+els[0].dataset.i]; RK.menu(x, y, [{ label: "Open", key: "Enter", act: () => pick(t) }, { label: "Play", off: !SOUND, act: () => play(t) }, { label: "Rename", key: "F2", act: () => rename(t) }, { label: "Save .wav", act: () => { pick(t); saveWav(); } }, "-", { label: "Delete", key: "Del", act: () => del(els) }]); }
+  });
+  const openF = () => RK.pick("audio/*,.wav,.mp3,.ogg,.webm,.m4a", true).then(fs => fs.forEach(f => addBlob(f, f.name.replace(/\.[^.]+$/, ""))));
+  RK.drop(document.body, fs => fs.forEach(f => addBlob(f, f.name.replace(/\.[^.]+$/, ""))));
+  $("#openf").onclick = openF; $("#recB").onclick = start; $("#pauseB").onclick = pause; $("#stopB").onclick = stop; $("#playB").onclick = () => play();
+  $("#selAll").onclick = () => { a = 0; b = 1; draw(); }; $("#trim").onclick = trim; $("#saveB").onclick = saveWav;
+  RK.keys({ "r": start, " ": () => mr ? stop() : SOUND ? start() : false, "p": pause, "s": stop, "Enter": () => play(), "ctrl+s": saveWav, "ctrl+o": openF, "ctrl+t": trim, "ctrl+a": () => { a = 0; b = 1; draw(); }, "Escape": () => { if (player) play(); else return false; } });
+  devices(); draw(); drawTakes();
+})();
+</script></body></html>

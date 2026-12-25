@@ -1,0 +1,12 @@
+{
+ "name": "Task Manager",
+ "by": "Randy",
+ "blurb": "See how hard the page is working (memory, frame rate, busy time) and which Randis programs share its window, and end one that is stuck. In the shop each program runs walled off, so it lists only itself.",
+ "status": "ok",
+ "real_items": null,
+ "reviews": {
+  "randy": null,
+  "maker": null
+ },
+ "version": 1
+}
