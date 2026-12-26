@@ -1827,7 +1827,7 @@ function cleanBackup(o) {
 VIEWS.cert = (el, a) => {
   if (!a) return go("me", null, true);
   el.innerHTML = `<div class="cert"><div style="font-size:50px">🏅</div><h1>Certificate of ${a.pct >= 100 ? "Mastery" : "Progress"}</h1><p class="big">This certifies that</p><h1 style="color:var(--ac)">${esc(S.settings.name || "_____________")}</h1>
-  <p class="big">has ${a.pct >= 100 ? "mastered" : "made progress in"} <b>${esc(a.title)}</b></p><p>${esc(a.sub || "")}</p><p>${a.done} of ${a.of} topics mastered (${a.pct}%)</p><p class="small">${today()} · ${APP === "academy" ? "Randis Academy" : APP === "mind" ? "Intelligence Hijacking" : "Randis Toolkit"}</p>
+  <p class="big">has ${a.pct >= 100 ? "mastered" : "made progress in"} <b>${esc(a.title)}</b></p><p>${esc(a.sub || "")}</p><p>${a.done} of ${a.of} topics mastered (${a.pct}%)</p><p class="small">${today()} · ${APP === "academy" ? "Randis Academy" : APP === "mind" ? "Intelligence Hijacking" : "Randis Tools"}</p>
   <p class="tiny muted">Randis UDS™ by Randy Moore</p></div><div class="noprint" style="text-align:center">${backBtn()} <button class="btn pri" onclick="window.print()">🖨️ Print</button> ${S.settings.name ? "" : "<span class='small muted'>Add your name in Me → Settings.</span>"}</div>`;
 };
 
@@ -3856,7 +3856,7 @@ const TK_TILES = [
 ];
 VIEWS.tkhome = el => {
   const cats = {}; CATALOG.forEach(t => cats[t.cat] = (cats[t.cat] || 0) + 1);
-  el.innerHTML = `<h1>🧰 Randis Toolkit</h1><p class="muted">The useful, reusable tools pulled out of Randis Academy and out of every Randis UDS copy on this PC. Everything here works offline.</p>
+  el.innerHTML = `<h1>🧰 Randis Tools</h1><p class="muted">The useful, reusable tools pulled out of Randis Academy and out of every Randis UDS copy on this PC. Everything here works offline.</p>
   <div class="row" style="margin:6px 0 14px"><input id="tkq" placeholder="Ask anything: 2+2, derivative of x^3 sin x, 5 km to miles, days until 2027-01-01…" style="flex:1;font-size:16px"><button class="btn pri" id="tkgo">Answer</button></div>  <div class="grid">${TK_TILES.map(t => `<div class="card click" data-v="${t[0]}"><div class="ic">${t[1]}</div><h3>${esc(t[2])}</h3><p class="small muted">${esc(t[3])}</p></div>`).join("")}</div>
   <h3 style="margin-top:18px">Across your copies</h3><p>${CATALOG.length} different tabs in ${new Set(CATALOG.flatMap(t => t.copies)).size} Randis UDS copies: ${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<a data-cat="${esc(c)}">${esc(c)} (${n})</a>`).join(" · ")}</p>`;
   $$(".card[data-v]", el).forEach(c => c.onclick = () => go(c.dataset.v));
@@ -3937,7 +3937,7 @@ VIEWS.parts = el => {
   <table class="t">${PARTS.map(([n, f, d, use]) => `<tr><td><b>${esc(n)}</b><br><span class="small muted">${esc(f)}</span></td><td>${esc(d)}<br><code class="small">${esc(use)}</code></td></tr>`).join("")}</table>
   <h3>Take a tool with you</h3><p>Save a single offline HTML file of this whole toolkit. It opens in any browser and starts on the tool you pick; your data stays in that browser.</p>
   <div class="row"><select id="pst">${TK_TILES.map(t => `<option value="${t[0]}">${esc(t[2])}</option>`).join("")}</select><button class="btn pri" id="pex">💾 Save as a file</button></div>`;
-  $("#pex", el).onclick = () => { const v = $("#pst", el).value; exportFile("randis-toolkit-" + v + ".html", TK_PRISTINE.replace("const START = null;", `const START = ${JSON.stringify(v)};`), "text/html"); };
+  $("#pex", el).onclick = () => { const v = $("#pst", el).value; exportFile("randis-tools-" + v + ".html", TK_PRISTINE.replace("const START = null;", `const START = ${JSON.stringify(v)};`), "text/html"); };
 };
 
 NAV.splice(NAV.findIndex(n => n.id === "parts"), 0, { id: "rounds", label: "🔄 Rounds", apps: ["toolkit"] });
@@ -6199,7 +6199,7 @@ VIEWS.emoji = (el, q) => {
    <div class="row"><input id="nn" placeholder="name-like-this" style="width:200px"><input id="nt" placeholder="search words" style="flex:1"></div>
    <textarea id="ni" class="mono" style="min-height:110px;margin-top:6px"><circle cx="32" cy="32" r="24" fill="#8b5cff"/><path d="M20 34l8 8 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></textarea>
    <div class="row"><div id="np" style="width:64px;height:64px;border:1px solid var(--ln)"></div><button class="btn pri" id="nadd">Add emoji</button><span class="small muted">Tip: copy any built-in one below, then change colours.</span></div></div>
-  <div class="glass" data-no-emoji><h3>Use it elsewhere</h3><div class="lesson" style="margin:0">${md(`- **This app and the Randis Toolkit:** built in. Type \`:name:\`.
+  <div class="glass" data-no-emoji><h3>Use it elsewhere</h3><div class="lesson" style="margin:0">${md(`- **This app and the Randis Tools:** built in. Type \`:name:\`.
 - **Any web page or another UDS tab:** the file is \`tools/randis_emoji/randis_emoji.js\` in your Randis UDS folder. Add it with a script tag, then call \`RandisEmoji.observe(document.body)\`.
 - **Other Claude Code chats:** point the chat at \`tools/randis_emoji/README.md\`; it says how to use and extend the set.
 - **Chat apps (Discord, Slack, Teams):** download the PNGs and upload them as custom emoji. Each app shows its custom emoji only on servers or workspaces where you've added them: no tool can make new emoji show for everyone everywhere, because phones and computers only draw the emoji in the official Unicode list.`)}</div></div>`;
@@ -14739,7 +14739,7 @@ async function pcMint(onProg) {
   P.log.push(entry); P.certs.push({ id: c.id, issued: c.issued, app: c.app, n: c.n, root: c.root, index: c.current.index }); save();
   return { c, json, html, entry };
 }
-const TITLE_OF_APP = () => APP === "mind" ? "Intelligence Hijacking" : APP === "toolkit" ? "Randis Toolkit" : "Randis Academy";
+const TITLE_OF_APP = () => APP === "mind" ? "Intelligence Hijacking" : APP === "toolkit" ? "Randis Tools" : "Randis Academy";
 function escH(s) { return String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]); }
 function pcReport(c, text, earlier) {
   let v; try { v = pcVerify(c, sha256, earlier); } catch (e) { v = { ok: false, out: [{ ok: false, text: "This certificate is damaged or incomplete, so it can't be checked." }] }; }

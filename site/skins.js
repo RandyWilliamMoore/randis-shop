@@ -463,7 +463,6 @@ const SHOP_AD_COPY = {
   "money-lab": ["Make terrible stock picks with ZERO consequences!", "Money Lab: 170 simulated markets and a money school. Your real wallet stays safe.", "Paper trade now"],
   "music-studio": ["Your shower concerts deserve a studio.", "Music Studio: tracks, synths, drums and a piano teacher who never sighs at you.", "Lay down a track"],
   "notepad": ["Introducing: Notepad. It's a notepad.", "No AI. No cloud. No 'smart' anything. Just you and your thoughts. Terrifying.", "Write stuff"],
-  "omnisight-xint-suite": ["Open-source intelligence. Closed-source snacks.", "Omnisight xINT Suite: a lawful OSINT workbench for cases, leads and timelines. Trench coat optional.", "Investigate"],
   "pdf-maker": ["Make a PDF. Feel like an accountant. Live the dream.", "PDF Maker turns your words and pictures into a clean PDF in seconds.", "Make it official"],
   "publishing-suite": ["Write one book. Or 4,000. We don't judge.", "Publishing Suite: the whole book factory, from template to series.", "Be an author"],
   "quak-quak": ["Talk to the duck. The duck knows.", "Quak Quak: a rubber duck for debugging out loud. It has never once interrupted anybody.", "Quak"],

@@ -417,12 +417,12 @@ function pageHome() {
   </div>
   <div class="card"><h3>Products on the road to real</h3>${barChart(pipeN, { one: 1, lw: 230, f: v => v + "" })}</div>
   <div class="card"><h3>What's where</h3><ul>
-   <li><b>🍲 Recipe</b>: editor, scaling to any batch, cost per unit, baker's %, batch sheets (17a). <b>🥫 Ingredients</b>: the database, edit or add your own, CSV in/out.</li>
-   <li><b>🏷 Nutrition label</b>: Nutrition Facts per serving, % daily value, ingredient + allergen statement, label to download (17b).</li>
-   <li><b>🔬 Food science</b>: pH / water activity safety class, shelf-life estimate, sensory sheets with the stats worked out (17b).</li>
-   <li><b>🥤 Drinks</b>: sodas, juices, coffee/tea, Brix/acid, carbonation, blending, fermentation log (17c). Beer, wine, mead, cider and spirits are in the <b>Kettle & Column</b> tab (brewing + distilling suite); this tab doesn't repeat them.</li>
-   <li><b>🛡 Safety + rules</b>: HACCP plan with the decision tree, checklists, labeling checklist (17d).</li>
-   <li><b>🚀 Pipeline</b>: concept → kitchen test → pilot batch → co-packer quote draft → label → store listing draft (17e).</li></ul></div>${DATA_NOTE}`;
+   <li><b>🍲 Recipe</b>: editor, scaling to any batch, cost per unit, baker's %, batch sheets. <b>🥫 Ingredients</b>: the database, edit or add your own, CSV in/out.</li>
+   <li><b>🏷 Nutrition label</b>: Nutrition Facts per serving, % daily value, ingredient + allergen statement, label to download.</li>
+   <li><b>🔬 Food science</b>: pH / water activity safety class, shelf-life estimate, sensory sheets with the stats worked out.</li>
+   <li><b>🥤 Drinks</b>: sodas, juices, coffee/tea, Brix/acid, carbonation, blending, fermentation log. Beer, wine, mead, cider and spirits are in the <b>Kettle & Column</b> tab (brewing + distilling suite); this tab doesn't repeat them.</li>
+   <li><b>🛡 Safety + rules</b>: HACCP plan with the decision tree, checklists, labeling checklist.</li>
+   <li><b>🚀 Pipeline</b>: concept → kitchen test → pilot batch → co-packer quote draft → label → store listing draft.</li></ul></div>${DATA_NOTE}`;
 }
 function pageIng() {
   const q = (MEM.sub.ingq || "").toLowerCase();

@@ -51,7 +51,7 @@ def shop_side(page, check, base):
     page.js("__ask()")
     check("with no key yet, it asks for one in the shop's bar (not in the app)", page.until("!__bar.hidden && !!__bar.querySelector('input[type=password]')", 5))
     check("and tells the app it's waiting", page.until("__got.some(m => !m.done && /API key/.test(m.status))", 3), page.json("__got"))
-    page.js("__bar.querySelector('input[type=password]').value = 'sk-ant-test-0123456789abcdef'; __bar.querySelector('[data-act=office-key]').click()")
+    page.js("__bar.querySelector('input[type=password]').value = 'office-test-value'; __bar.querySelector('[data-act=office-key]').click()")
     done = page.until("__got.some(m => m.done)", 10)
     last = (page.json("__got") or [{}])[-1]
     check("the whole streamed answer goes back to the app", done and last.get("text") == ANSWER and not last.get("error"), last)
@@ -59,13 +59,13 @@ def shop_side(page, check, base):
     req = (page.json("__req") or [{}])[0]
     h, b = req.get("h") or {}, req.get("b") or {}
     check("it calls Anthropic's Messages API with the key and the browser header",
-          req.get("u") == "https://api.anthropic.com/v1/messages" and h.get("x-api-key") == "sk-ant-test-0123456789abcdef"
+          req.get("u") == "https://api.anthropic.com/v1/messages" and h.get("x-api-key") == "office-test-value"
           and h.get("anthropic-dangerous-direct-browser-access") == "true" and bool(h.get("anthropic-version")), h)
     check("it sends Randis Office's instructions, the model and a stream request",
           "Randis Office" in str(b.get("system")) and b.get("model") == "claude-opus-5-5" and b.get("stream") is True, {k: b.get(k) for k in ("model", "stream")})
     check("the chat is sent starting from a person's message", [m["role"] for m in b.get("messages") or []] == ["user"], b.get("messages"))
     check("the key is kept for this visit only unless they tick Remember",
-          page.js("sessionStorage.getItem('office_ai_key') === 'sk-ant-test-0123456789abcdef' && !localStorage.getItem('office_ai_key')") is True)
+          page.js("sessionStorage.getItem('office_ai_key') === 'office-test-value' && !localStorage.getItem('office_ai_key')") is True)
     page.js("__req = []; __ask()")
     check("the next ask reuses the key without asking", page.until("__got.some(m => m.done)", 10) and page.js("__bar.hidden") is True)
     page.js("__status = 401; __ask()")
